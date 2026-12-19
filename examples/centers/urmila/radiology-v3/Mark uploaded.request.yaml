@@ -1,0 +1,29 @@
+$kind: http-request
+id: a26209b7-cbe5-4c27-8b41-42577b40bdc8
+url: '{{baseUrl}}/mark-uploaded'
+method: POST
+description: User-supplied mark-uploaded cURL. Sends orderId and zipFilePath JSON;
+  no shareLink or PascalCase fields. Requires the explicit write flag and a designated
+  test order/ZIP.
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{{markUploadedBody}}'
+settings:
+  followRedirects: false
+  disableCookies: true
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Hospital write HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+    pm.test('Hospital acknowledgement matches provisional local policy', () => {
+      if (!pm.response.text().trim()) return;
+      const ack = pm.response.json();
+      pm.expect(ack !== null && typeof ack === 'object' && !Array.isArray(ack)).to.equal(true);
+      pm.expect(ack.success === false || ack.status === false || !!ack.error || ack.IsSuccess === false).to.equal(false);
+      pm.expect(ack.success === true || ack.IsSuccess === true).to.equal(true);
+    });
+    // Real hospital acknowledgement semantics are not documented; confirm the final order state.
+  language: text/javascript
+order: 1500

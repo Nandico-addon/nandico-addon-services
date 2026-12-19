@@ -1,0 +1,9 @@
+simulation: urmila-hims
+routing: path
+mocks:
+  - routeKey: urmila_hims
+    origin:
+      - rdinterface.umhraipur.com
+    path: ../mocks/urmila-hims/config.yaml
+  - routeKey: pacs
+    path: ../mocks/pacs-files/config.yaml

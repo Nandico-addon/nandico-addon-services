@@ -1,0 +1,11 @@
+version: 1
+name: urmila-hims
+slug: urmila-hims
+protocol: http
+origin: rdinterface.umhraipur.com
+port: 4503
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

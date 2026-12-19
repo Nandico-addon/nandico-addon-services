@@ -1,0 +1,15 @@
+$kind: http-request
+id: 4d13145e-3f52-47eb-8da3-991852032fbe
+url: '{{addonBaseUrl}}/outbox'
+method: POST
+headers:
+  Content-Type: application/json
+  X-Timestamp: '{{timestamp}}'
+  X-Signature: '{{signature}}'
+body:
+  type: json
+  content: '{{eventBody}}'
+settings:
+  followRedirects: false
+  disableCookies: true
+order: 2000

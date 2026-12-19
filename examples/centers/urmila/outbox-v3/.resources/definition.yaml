@@ -1,0 +1,68 @@
+$kind: collection
+id: a497156e-126a-4ca8-ae64-e7bec58bb340
+name: Urmila Hospital - PACS upload and sign-off
+description: Signed PACS STUDY_UPLOADED and SIGNOFF events for Urmila group 2396 on
+  the production receiver. originReferenceId maps to orderId and ftpPath maps to zipFilePath
+  on upload; report fields remain orderid/multipartFile. The separate local Jeevandan
+  demo also uses 2396; do not send these Urmila tests to that demo. allowHimsSend=false
+  skips HTTP by default.
+variables:
+  addonBaseUrl: https://addon.nandico.in
+  basicUser: nandico
+  basicPassword: ''
+  hmacSecret: ''
+  allowHimsSend: 'false'
+  groupId: '2396'
+  orderId: ''
+  reportPdfLink: ''
+  ftpPath: ''
+scripts:
+- type: http:beforeRequest
+  code: |-
+    const fail = message => { pm.execution.skipRequest(); throw new Error(message); };
+    if (String(pm.variables.get('allowHimsSend')) !== 'true') {
+      pm.execution.skipRequest();
+    } else {
+      const { Buffer } = require('buffer');
+      const password = pm.variables.get('basicPassword');
+      const secret = pm.variables.get('hmacSecret');
+      if (!password || !secret) fail('Set incoming PACS basicPassword and hmacSecret');
+      const groupId = Number(pm.variables.get('groupId'));
+      const base = new URL(pm.variables.get('addonBaseUrl'));
+      if (!Number.isSafeInteger(groupId) || groupId <= 0) fail('Set a valid groupId');
+      if ([27919, 48991].includes(groupId)) fail('Use the confirmed Urmila group, distinct from existing centers');
+      const orderId = String(pm.variables.get('orderId') || '');
+      if (!orderId.trim()) fail('Set the controlled HIMS orderId (accession reference)');
+      const type = pm.info.requestName;
+      if (!['STUDY_UPLOADED', 'SIGNOFF'].includes(type)) fail('Unsupported Urmila event');
+      const now = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 19).replace('T', ' ');
+      const payload = { reportStatusId: 987654, originReferenceId: orderId, hasReport: type === 'SIGNOFF', reworked: false, urgent: false, critical: false };
+      if (type === 'STUDY_UPLOADED') {
+        const ftpPath = String(pm.variables.get('ftpPath') || '');
+        if (!ftpPath.trim() || ftpPath.length > 4096 || /[\r\n\0]/.test(ftpPath)) fail('Set the authorized test ZIP ftpPath');
+        Object.assign(payload, { ftpPath, uploadCount: 1, imageCount: 1, seriesCount: 1 });
+      } else {
+        const reportPdfLink = String(pm.variables.get('reportPdfLink') || '');
+        if (!reportPdfLink.trim()) fail('Set a downloadable PDF URL allowed by HIMS_URMILA_REPORT_HOSTS');
+        Object.assign(payload, { reportPdfLink, reportFileName: 'test-report.pdf' });
+      }
+      const raw = JSON.stringify({ id: Date.now(), type, groupId, reportStatusId: 987654, createdAt: now, payload });
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const key = await crypto.subtle.importKey('raw', Buffer.from(secret, 'utf8'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const digest = await crypto.subtle.sign('HMAC', key, Buffer.from(timestamp + '.' + raw, 'utf8'));
+      pm.variables.set('eventBody', raw);
+      pm.variables.set('timestamp', timestamp);
+      pm.variables.set('signature', 'sha256=' + Buffer.from(digest).toString('hex'));
+    }
+  language: text/javascript
+- type: http:afterResponse
+  code: pm.test('Receiver durably acknowledged the event', () => { pm.response.to.have.status(200);
+    pm.expect(pm.response.json().status).to.equal('accepted'); });
+  language: text/javascript
+auth:
+- id: a171be7c-7dd3-433c-b925-c90bc2e703ad
+  type: basic
+  name: basic auth
+  credentials:
+    username: '{{basicUser}}'
+    password: '{{basicPassword}}'

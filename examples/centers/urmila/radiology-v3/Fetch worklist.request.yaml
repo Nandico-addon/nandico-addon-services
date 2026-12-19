@@ -1,0 +1,27 @@
+$kind: http-request
+id: 0123e259-3a2a-4ee1-97b3-5e8684362a87
+description: "Working URL contract: startDate/endDate in YYYY/MM/DD. No modality or API key. Empty arrays are valid; JSON-encoded array strings are also supported."
+url: "{{baseUrl}}/worklist?startDate={{startDate}}&endDate={{endDate}}"
+method: GET
+queryParams:
+  startDate: "{{startDate}}"
+  endDate: "{{endDate}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Worklist HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('Worklist is an array or bounded JSON-encoded array with exact string order IDs', () => {
+        let rows = pm.response.json();
+        for (let depth = 0; typeof rows === 'string' && depth < 3; depth++) rows = JSON.parse(rows);
+        pm.expect(Array.isArray(rows)).to.equal(true);
+        rows.forEach(row => {
+          pm.expect(row !== null && typeof row === 'object' && !Array.isArray(row)).to.equal(true);
+          pm.expect(typeof row.orderId === 'string' && !!row.orderId.trim() && row.orderId.length <= 256 && !/[\r\n\0]/.test(row.orderId)).to.equal(true);
+        });
+      });
+      // Never auto-select a patient order for a write or save patient responses as examples.
+    language: text/javascript
+settings:
+  followRedirects: false
+  disableCookies: true
+order: 1000

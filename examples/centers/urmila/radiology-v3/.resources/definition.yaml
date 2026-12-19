@@ -1,0 +1,48 @@
+$kind: collection
+id: 95dae077-eb2c-4804-98b0-ad3c7dae932d
+name: Urmila Hospital - Radiology API
+description: 'Urmila Hospital API: dated worklist GET, POST /mark-uploaded JSON {orderId,
+  zipFilePath}, and multipart report with lowercase orderid and multipartFile. Both
+  POSTs skip until allowLiveHimsWrite=true and test inputs are filled. No outbound
+  credentials are specified. Acknowledgement policy is provisional; confirm the hospital
+  result.'
+variables:
+  baseUrl: https://rdinterface.umhraipur.com/api/v1
+  startDate: 2026/11/01
+  endDate: 2026/12/11
+  allowLiveHimsWrite: 'false'
+  orderid: ''
+  reportFile: ''
+  zipFilePath: ''
+scripts:
+- type: http:beforeRequest
+  code: |-
+    const fail = message => { pm.execution.skipRequest(); throw new Error(message); };
+    if (pm.request.method === 'GET') {
+      const startDate = pm.variables.get('startDate'), endDate = pm.variables.get('endDate');
+      for (const value of [startDate, endDate]) {
+        const iso = typeof value === 'string' ? value.replaceAll('/', '-') : '';
+        const date = new Date(iso + 'T00:00:00Z');
+        if (typeof value !== 'string' || !/^\d{4}\/\d{2}\/\d{2}$/.test(value) ||
+            !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) fail('Use real dates in YYYY/MM/DD format');
+      }
+      if (endDate < startDate) fail('endDate must be on or after startDate');
+    } else if (pm.request.method === 'POST') {
+      if (String(pm.variables.get('allowLiveHimsWrite')) !== 'true') {
+        console.warn('SKIPPED hospital write: allowLiveHimsWrite=false; no HTTP request sent.');
+        pm.execution.skipRequest();
+      } else {
+        const orderid = pm.variables.get('orderid');
+        if (typeof orderid !== 'string' || !orderid.trim() || orderid.length > 256 || /[\r\n\0]/.test(orderid)) fail('Set an authorized test orderid as a string');
+        if (pm.info.requestName === 'Mark uploaded') {
+          const zipFilePath = pm.variables.get('zipFilePath');
+          if (typeof zipFilePath !== 'string' || !zipFilePath.trim() || zipFilePath.length > 4096 || /[\r\n\0]/.test(zipFilePath)) fail('Set the authorized test ZIP location');
+          pm.variables.set('markUploadedBody', JSON.stringify({ orderId: orderid, zipFilePath }));
+        } else if (!pm.variables.get('reportFile')) fail('Set reportFile to an actual local PDF path');
+      }
+    } else fail('This collection supports GET worklist, POST mark-uploaded and POST send-report');
+  language: text/javascript
+auth:
+- id: ''
+  type: noauth
+  name: No Auth

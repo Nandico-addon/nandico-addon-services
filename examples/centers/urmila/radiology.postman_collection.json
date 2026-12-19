@@ -1,0 +1,225 @@
+{
+  "info": {
+    "_postman_id": "95dae077-eb2c-4804-98b0-ad3c7dae932d",
+    "name": "Urmila Hospital - Radiology API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Urmila Hospital API: dated worklist GET, POST /mark-uploaded JSON {orderId, zipFilePath}, and multipart report with lowercase orderid and multipartFile. Both POSTs skip until allowLiveHimsWrite=true and test inputs are filled. No outbound credentials are specified. Acknowledgement policy is provisional; confirm the hospital result."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://rdinterface.umhraipur.com/api/v1"
+    },
+    {
+      "key": "startDate",
+      "value": "2026/11/01"
+    },
+    {
+      "key": "endDate",
+      "value": "2026/12/11"
+    },
+    {
+      "key": "allowLiveHimsWrite",
+      "value": "false"
+    },
+    {
+      "key": "orderid",
+      "value": ""
+    },
+    {
+      "key": "reportFile",
+      "value": ""
+    },
+    {
+      "key": "zipFilePath",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const fail = message => { pm.execution.skipRequest(); throw new Error(message); };",
+          "if (pm.request.method === 'GET') {",
+          "  const startDate = pm.variables.get('startDate'), endDate = pm.variables.get('endDate');",
+          "  for (const value of [startDate, endDate]) {",
+          "    const iso = typeof value === 'string' ? value.replaceAll('/', '-') : '';",
+          "    const date = new Date(iso + 'T00:00:00Z');",
+          "    if (typeof value !== 'string' || !/^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(value) ||",
+          "        !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) fail('Use real dates in YYYY/MM/DD format');",
+          "  }",
+          "  if (endDate < startDate) fail('endDate must be on or after startDate');",
+          "} else if (pm.request.method === 'POST') {",
+          "  if (String(pm.variables.get('allowLiveHimsWrite')) !== 'true') {",
+          "    console.warn('SKIPPED hospital write: allowLiveHimsWrite=false; no HTTP request sent.');",
+          "    pm.execution.skipRequest();",
+          "  } else {",
+          "    const orderid = pm.variables.get('orderid');",
+          "    if (typeof orderid !== 'string' || !orderid.trim() || orderid.length > 256 || /[\\r\\n\\0]/.test(orderid)) fail('Set an authorized test orderid as a string');",
+          "    if (pm.info.requestName === 'Mark uploaded') {",
+          "      const zipFilePath = pm.variables.get('zipFilePath');",
+          "      if (typeof zipFilePath !== 'string' || !zipFilePath.trim() || zipFilePath.length > 4096 || /[\\r\\n\\0]/.test(zipFilePath)) fail('Set the authorized test ZIP location');",
+          "      pm.variables.set('markUploadedBody', JSON.stringify({ orderId: orderid, zipFilePath }));",
+          "    } else if (!pm.variables.get('reportFile')) fail('Set reportFile to an actual local PDF path');",
+          "  }",
+          "} else fail('This collection supports GET worklist, POST mark-uploaded and POST send-report');"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Fetch worklist",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/worklist?startDate={{startDate}}&endDate={{endDate}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "worklist"
+          ],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "{{startDate}}"
+            },
+            {
+              "key": "endDate",
+              "value": "{{endDate}}"
+            }
+          ]
+        },
+        "header": [],
+        "description": "Working URL contract: startDate/endDate in YYYY/MM/DD. No modality or API key. Empty arrays are valid; JSON-encoded array strings are also supported."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Worklist HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Worklist is an array or bounded JSON-encoded array with exact string order IDs', () => {",
+              "  let rows = pm.response.json();",
+              "  for (let depth = 0; typeof rows === 'string' && depth < 3; depth++) rows = JSON.parse(rows);",
+              "  pm.expect(Array.isArray(rows)).to.equal(true);",
+              "  rows.forEach(row => {",
+              "    pm.expect(row !== null && typeof row === 'object' && !Array.isArray(row)).to.equal(true);",
+              "    pm.expect(typeof row.orderId === 'string' && !!row.orderId.trim() && row.orderId.length <= 256 && !/[\\r\\n\\0]/.test(row.orderId)).to.equal(true);",
+              "  });",
+              "});",
+              "// Never auto-select a patient order for a write or save patient responses as examples."
+            ]
+          }
+        }
+      ],
+      "id": "0123e259-3a2a-4ee1-97b3-5e8684362a87",
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      }
+    },
+    {
+      "id": "a26209b7-cbe5-4c27-8b41-42577b40bdc8",
+      "name": "Mark uploaded",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/mark-uploaded",
+        "description": "User-supplied mark-uploaded cURL. Sends orderId and zipFilePath JSON; no shareLink or PascalCase fields. Requires the explicit write flag and a designated test order/ZIP.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{markUploadedBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Hospital write HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Hospital acknowledgement matches provisional local policy', () => {",
+              "  if (!pm.response.text().trim()) return;",
+              "  const ack = pm.response.json();",
+              "  pm.expect(ack !== null && typeof ack === 'object' && !Array.isArray(ack)).to.equal(true);",
+              "  pm.expect(ack.success === false || ack.status === false || !!ack.error || ack.IsSuccess === false).to.equal(false);",
+              "  pm.expect(ack.success === true || ack.IsSuccess === true).to.equal(true);",
+              "});",
+              "// Real hospital acknowledgement semantics are not documented; confirm the final order state."
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Send report PDF",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/send-report",
+        "header": [],
+        "description": "Requires allowLiveHimsWrite=true, a designated test orderid and reportFile path. Actual PDF bytes; let Postman generate the multipart boundary. HTTP success alone does not establish clinical release.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "orderid",
+              "type": "text",
+              "value": "{{orderid}}"
+            },
+            {
+              "key": "multipartFile",
+              "type": "file",
+              "src": "{{reportFile}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Report HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Report acknowledgement matches provisional local policy', () => {",
+              "  if (!pm.response.text().trim()) return;",
+              "  const ack = pm.response.json();",
+              "  pm.expect(ack !== null && typeof ack === 'object' && !Array.isArray(ack)).to.equal(true);",
+              "  pm.expect(ack.success === false || ack.status === false || !!ack.error || ack.IsSuccess === false).to.equal(false);",
+              "  pm.expect(ack.success === true || ack.IsSuccess === true).to.equal(true);",
+              "});",
+              "// Real hospital acknowledgement semantics are not documented; confirm the final order state."
+            ]
+          }
+        }
+      ],
+      "id": "0ef6ca28-b2d6-4a27-834c-1d948b0f8128",
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      }
+    }
+  ]
+}

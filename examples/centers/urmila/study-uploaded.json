@@ -1,0 +1,12 @@
+{
+  "id": 89002,
+  "type": "STUDY_UPLOADED",
+  "groupId": 900003,
+  "reportStatusId": 987654,
+  "payload": {
+    "reportStatusId": 987654,
+    "originReferenceId": "0001134",
+    "hasReport": false,
+    "ftpPath": "https://pacs.example.com/reports/synthetic.zip"
+  }
+}

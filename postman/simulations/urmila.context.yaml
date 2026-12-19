@@ -1,0 +1,109 @@
+purpose:
+  stands_in_for: Urmila Hospital radiology worklist and report API, plus PACS PDF downloads.
+  unblocks: Local validation of the real Urmila adapter, authenticated receiver, datastore, worker, fetch CLI and
+    saved Postman collections without live hospital calls.
+assumptions:
+- id: mark-uploaded-regressions-20261219
+  status: supported
+  claim: In the exercised scenarios the updated adapter sends lower camelCase upload JSON and multipart report bytes
+    independently while preserving the existing centers.
+  reason: The complete workspace and an isolated release tree both passed unit and local HTTP simulations; the release
+    tree excludes unrelated unpublished changes.
+  verification: On 19 December npm test passed 52 checks (8 simulation gates skipped); HIMS passed 14, MsgClub 9,
+    Jeevandan 12 and Urmila 13 (80 HTTP simulation events). The isolated production release passed 43 unit/backend
+    checks (7 simulation gates skipped), plus HIMS 14, MsgClub 9 and Urmila 13. Both JSON exports and v3 collections
+    ran against local stand-ins. Neither run establishes live hospital ACK semantics.
+  source: test/centers/urmila/simulation.test.js; test/centers/urmila/unit.test.js; scripts/test-urmila-simulation.js;
+    urmila-mark-20261219
+  updated_at: '2026-12-19'
+- id: request-contract
+  status: supported
+  claim: The user-confirmed Urmila requests use a worklist GET with startDate/endDate in YYYY/MM/DD and a report
+    POST with lowercase orderid and multipartFile file bytes.
+  reason: The supplied two-page API_Documentation.pdf specifies these fields and the user confirmed both complete
+    requests work on 14 December 2026. This is scoped to the supplied requests, not all API capabilities.
+  verification: Read the supplied PDF and working cURL in the conversation. The local simulation recorded exact
+    percent-encoded dates, no modality or outbound credentials, and orderid/multipartFile with a PDF header. No
+    new live API request was made while building the integration.
+  source: API_Documentation.pdf (private Downloads source); src/centers/urmila/payload.js; src/centers/urmila/worklist.js;
+    test/centers/urmila/simulation.test.js; local-20261214
+  updated_at: '2026-12-14'
+- id: worklist-response
+  status: unknown
+  claim: All successful worklist responses can be normalized from a bare array or up to three JSON string wrappers,
+    with exact string orderId values.
+  reason: The existing user-run Postman response displayed a JSON-encoded array string; the PDF does not define
+    a response schema. This observation does not establish every possible response envelope, required patient fields
+    or pagination.
+  verification: Unit and local HTTP tests accept synthetic encoded arrays, bare and empty arrays, retain blank modalities
+    and vendor birth-date strings, reject malformed responses and numeric IDs, and preserve leading zeros. Live
+    response variants and pagination remain unconfirmed.
+  source: src/centers/urmila/worklist.js; test/centers/urmila/unit.test.js; test/centers/urmila/simulation.test.js;
+    local-20261214
+  updated_at: '2026-12-14'
+- id: report-acknowledgement
+  status: unknown
+  claim: Empty 2xx or explicit JSON success:true or IsSuccess:true without rejection fields signifies accepted report
+    delivery.
+  reason: This is provisional local policy. The PDF omits acknowledgement semantics; the user's successful upload
+    confirmation does not include its exact HTTP status/body or establish persistence.
+  verification: The local suite accepts its modeled empty 200 and JSON success, rejects explicit failures, and puts
+    HTML, unknown or oversized ACKs, timeouts and server errors into review. The actual successful upload status/body
+    must be confirmed before activation.
+  source: src/centers/urmila/provider.js; postman/mocks/urmila-hims/default.js; test/centers/urmila/simulation.test.js;
+    local-20261214
+  updated_at: '2026-12-14'
+- id: study-upload-operation
+  status: supported
+  claim: The user-supplied Urmila upload contract is POST /api/v1/mark-uploaded with JSON orderId and zipFilePath.
+  reason: On 19 December 2026 the user supplied this endpoint and exact JSON keys, extending the original two-page
+    PDF. The adapter maps originReferenceId and ftpPath exactly, with no shareLink fallback. This is contract evidence,
+    not a live hospital persistence test.
+  verification: Local tests show STUDY_UPLOADED and view events are durably filtered with no hospital request. SIGNOFF
+    alone creates Urmila report jobs. A future hospital contract would be needed to add a study-upload operation.
+    On 19 December the new caller and recording stand-in verified exact JSON, one request per envelope, fresh re-uploads,
+    independent report delivery, and review for missing ZIP data. The prior filtered-upload behavior is historical.
+    No new live hospital write was made.
+  source: User-supplied mark-uploaded cURL, 2026-12-19; src/centers/urmila/payload.js; src/centers/urmila/provider.js;
+    test/centers/urmila/simulation.test.js
+  updated_at: '2026-12-19'
+- id: caller-retry-and-isolation
+  status: supported
+  claim: In the exercised local scenarios, the Urmila caller deduplicates envelope IDs, retains revised sign-offs
+    and configuration snapshots, and does not automatically retry uncertain report writes or send other centers'
+    credentials.
+  reason: Tests exercise the real shared receiver, SQLite repository, worker and Urmila transport against recording
+    stand-ins. This establishes caller behavior in these cases rather than vendor idempotency.
+  verification: npm test passed 51 checks with 8 simulation gates skipped; separate test:hims, test:msgclub, test:jeevandan
+    and test:urmila suites passed 14, 9, 12 and 12 checks respectively. Urmila recorded 64 local simulation HTTP
+    events. Group collisions, immutable snapshots, restart recovery, signed ingress, lowercase fields, PDF bytes,
+    ACK failures, write guards and both JSON/v3 Postman formats were exercised. Existing center and shared source
+    file hashes were unchanged against the pre-task tree.
+  source: test/centers/urmila/unit.test.js; test/centers/urmila/simulation.test.js; scripts/test-urmila-simulation.js;
+    local-20261214
+  updated_at: '2026-12-14'
+- id: activation-and-provider-guarantees
+  status: unknown
+  claim: The configured group, report host, date semantics, size limits, rate limits and duplicate-write behavior
+    are approved for production.
+  reason: The user selected production test group 2396 on 19 December; it is free on the live receiver. The localhost
+    Jeevandan demo separately uses 2396 and remains unchanged. Date inclusivity/timezone, upload size limits, persistence
+    and idempotency guarantees remain absent from the source contract.
+  verification: The center is inactive by default; the group 900003 is synthetic only. Production simulation overrides
+    and collisions with every existing registered center are rejected in tests. No private environment was changed
+    and no deployment or live business request was performed. Organization-owned mocks/contracts were not retrieved
+    because Postman CLI is signed out and the installed CLI lacks the status command; the stand-ins were authored
+    from the supplied document and user evidence.
+  source: src/centers/urmila/README.md; src/centers/urmila/config.js; .env.example; postman/mocks/urmila-hims/default.js;
+    local-20261214
+  updated_at: '2026-12-19'
+fingerprints:
+- id: local-20261214
+  date: '2026-12-14'
+  commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d (dirty tree, including pre-existing unrelated changes)
+  cli: Postman CLI 1.75.0; Node runtime from repository environment
+- id: urmila-mark-20261219
+  date: '2026-12-19'
+  commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d base, plus scoped Urmila release; workspace has unrelated pre-existing
+    changes
+  cli: Postman CLI 1.75.0; Node 24.21.0

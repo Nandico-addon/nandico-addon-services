@@ -1,0 +1,16 @@
+name: Urmila Hospital - API values
+values:
+- key: baseUrl
+  value: https://rdinterface.umhraipur.com/api/v1
+- key: startDate
+  value: 2026/11/01
+- key: endDate
+  value: 2026/12/11
+- key: allowLiveHimsWrite
+  value: 'false'
+- key: orderid
+  value: ''
+- key: reportFile
+  value: ''
+- key: zipFilePath
+  value: ''

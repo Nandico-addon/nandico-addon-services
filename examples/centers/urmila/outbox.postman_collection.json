@@ -1,0 +1,187 @@
+{
+  "info": {
+    "name": "Urmila Hospital - PACS upload and sign-off",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Signed PACS STUDY_UPLOADED and SIGNOFF events for Urmila group 2396 on the production receiver. originReferenceId maps to orderId and ftpPath maps to zipFilePath on upload; report fields remain orderid/multipartFile. The separate local Jeevandan demo also uses 2396; do not send these Urmila tests to that demo. allowHimsSend=false skips HTTP by default.",
+    "_postman_id": "a497156e-126a-4ca8-ae64-e7bec58bb340"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{basicUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{basicPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "addonBaseUrl",
+      "value": "https://addon.nandico.in"
+    },
+    {
+      "key": "basicUser",
+      "value": "nandico"
+    },
+    {
+      "key": "basicPassword",
+      "value": ""
+    },
+    {
+      "key": "hmacSecret",
+      "value": ""
+    },
+    {
+      "key": "allowHimsSend",
+      "value": "false"
+    },
+    {
+      "key": "groupId",
+      "value": "2396"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "reportPdfLink",
+      "value": ""
+    },
+    {
+      "key": "ftpPath",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const fail = message => { pm.execution.skipRequest(); throw new Error(message); };",
+          "if (String(pm.variables.get('allowHimsSend')) !== 'true') {",
+          "  pm.execution.skipRequest();",
+          "} else {",
+          "  const { Buffer } = require('buffer');",
+          "  const password = pm.variables.get('basicPassword');",
+          "  const secret = pm.variables.get('hmacSecret');",
+          "  if (!password || !secret) fail('Set incoming PACS basicPassword and hmacSecret');",
+          "  const groupId = Number(pm.variables.get('groupId'));",
+          "  const base = new URL(pm.variables.get('addonBaseUrl'));",
+          "  if (!Number.isSafeInteger(groupId) || groupId <= 0) fail('Set a valid groupId');",
+          "  if ([27919, 48991].includes(groupId)) fail('Use the confirmed Urmila group, distinct from existing centers');",
+          "  const orderId = String(pm.variables.get('orderId') || '');",
+          "  if (!orderId.trim()) fail('Set the controlled HIMS orderId (accession reference)');",
+          "  const type = pm.info.requestName;",
+          "  if (!['STUDY_UPLOADED', 'SIGNOFF'].includes(type)) fail('Unsupported Urmila event');",
+          "  const now = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 19).replace('T', ' ');",
+          "  const payload = { reportStatusId: 987654, originReferenceId: orderId, hasReport: type === 'SIGNOFF', reworked: false, urgent: false, critical: false };",
+          "  if (type === 'STUDY_UPLOADED') {",
+          "    const ftpPath = String(pm.variables.get('ftpPath') || '');",
+          "    if (!ftpPath.trim() || ftpPath.length > 4096 || /[\\r\\n\\0]/.test(ftpPath)) fail('Set the authorized test ZIP ftpPath');",
+          "    Object.assign(payload, { ftpPath, uploadCount: 1, imageCount: 1, seriesCount: 1 });",
+          "  } else {",
+          "    const reportPdfLink = String(pm.variables.get('reportPdfLink') || '');",
+          "    if (!reportPdfLink.trim()) fail('Set a downloadable PDF URL allowed by HIMS_URMILA_REPORT_HOSTS');",
+          "    Object.assign(payload, { reportPdfLink, reportFileName: 'test-report.pdf' });",
+          "  }",
+          "  const raw = JSON.stringify({ id: Date.now(), type, groupId, reportStatusId: 987654, createdAt: now, payload });",
+          "  const timestamp = String(Math.floor(Date.now() / 1000));",
+          "  const key = await crypto.subtle.importKey('raw', Buffer.from(secret, 'utf8'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);",
+          "  const digest = await crypto.subtle.sign('HMAC', key, Buffer.from(timestamp + '.' + raw, 'utf8'));",
+          "  pm.variables.set('eventBody', raw);",
+          "  pm.variables.set('timestamp', timestamp);",
+          "  pm.variables.set('signature', 'sha256=' + Buffer.from(digest).toString('hex'));",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Receiver durably acknowledged the event', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.equal('accepted'); });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "STUDY_UPLOADED",
+      "request": {
+        "method": "POST",
+        "url": "{{addonBaseUrl}}/outbox",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "{{timestamp}}"
+          },
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{eventBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "id": "4849b970-22f4-482b-8eeb-91b743f931a7",
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "SIGNOFF",
+      "request": {
+        "method": "POST",
+        "url": "{{addonBaseUrl}}/outbox",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Timestamp",
+            "value": "{{timestamp}}"
+          },
+          {
+            "key": "X-Signature",
+            "value": "{{signature}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{eventBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "id": "4d13145e-3f52-47eb-8da3-991852032fbe",
+      "protocolProfileBehavior": {
+        "followRedirects": false,
+        "disableCookies": true
+      }
+    }
+  ]
+}

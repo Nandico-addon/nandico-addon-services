@@ -51,3 +51,8 @@ center-specific provider code belongs with its center.
 Provider IDs, error codes, environment names and saved job configuration remain
 compatible with historical jobs. Legacy KRJ snapshots without `centerId` resolve
 their custom workflow by the registered provider ID.
+
+[Urmila Hospital](urmila/README.md) uses its own `urmila_hims` provider, with
+worklist retrieval, STUDY_UPLOADED JSON `{orderId, zipFilePath}`, and SIGNOFF
+multipart `orderid` / `multipartFile`. The user selected group 2396 for testing
+on the production receiver; private configuration controls activation.

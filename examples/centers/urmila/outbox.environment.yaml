@@ -1,0 +1,22 @@
+name: Urmila Hospital - PACS private values
+values:
+- key: addonBaseUrl
+  value: https://addon.nandico.in
+- key: basicUser
+  value: nandico
+- key: basicPassword
+  secret: true
+  disabled: true
+- key: hmacSecret
+  secret: true
+  disabled: true
+- key: allowHimsSend
+  value: 'false'
+- key: groupId
+  value: '2396'
+- key: orderId
+  value: ''
+- key: reportPdfLink
+  value: ''
+- key: ftpPath
+  value: ''

@@ -13,6 +13,8 @@
     "test:msgclub": "node scripts/test-msgclub-simulation.js",
     "test:hims": "node scripts/test-hims-simulation.js",
     "jobs": "node --env-file-if-exists=.env scripts/jobs.js",
-    "send-event": "node --env-file-if-exists=.env scripts/send-event.js"
+    "send-event": "node --env-file-if-exists=.env scripts/send-event.js",
+    "test:urmila": "node scripts/test-urmila-simulation.js",
+    "fetch:urmila": "node --env-file-if-exists=.env src/centers/urmila/scripts/fetch-worklist.js"
   }
 }
