@@ -17,6 +17,17 @@ assumptions:
     assumptions remain unresolved.
   source: docs/deployments/urmila-2396-20261219.md; production /opt/nandico-addon/URMILA_DEPLOYMENT.json
   updated_at: '2026-12-19'
+- id: upload-ack-fix-deployment-20261219
+  status: supported
+  claim: The observed upload acknowledgement format is supported on production group 2396 without resending historical jobs.
+  reason: A scoped seven-file release was activated after passing all center regressions and backing up code,
+    private environment and the datastore. No environment value or existing center configuration changed.
+  verification: Commit f57dfd56bd53bc9824a0aa5a215d767cc75e5095 is live. Health 200 and safe method/auth/invalid-ingress
+    checks passed for Urmila, KRJ and Ramsnehi. All 7,966 historical events and 7,957 jobs matched the backup in full.
+    Earlier review job 7956 remained needs_review with one attempt. Local suites passed 52 unit checks (8 skipped),
+    HIMS 14, MsgClub 9, Jeevandan 12 and Urmila 13, with 88 synthetic Urmila HTTP events. No live hospital call was sent.
+  source: docs/deployments/urmila-ack-20261219.md; production /opt/nandico-addon/URMILA_ACK_DEPLOYMENT.json
+  updated_at: '2026-12-19'
 - id: mark-uploaded-regressions-20261219
   status: supported
   claim: In the exercised scenarios the updated adapter sends lower camelCase upload JSON and multipart report bytes
