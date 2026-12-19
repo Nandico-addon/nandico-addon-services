@@ -3,6 +3,20 @@ purpose:
   unblocks: Local validation of the real Urmila adapter, authenticated receiver, datastore, worker, fetch CLI and
     saved Postman collections without live hospital calls.
 assumptions:
+- id: production-test-routing-2396-20261219
+  status: supported
+  claim: Production receiver group 2396 routes to Urmila for upload/report testing while KRJ and Ramsnehi settings
+    and pre-existing accepted work remain intact.
+  reason: Group 2396 was unused on the production receiver. The independently running localhost Jeevandan demo was
+    left unchanged. Activation used an online code/environment/datastore backup and a reviewed scoped release.
+  verification: Deployed code 0cbc0e1403e4d041701d1b15238b5c91d7d1392e on 19 December 2026. Health returned 200;
+    public method/auth checks and correctly signed invalid envelopes passed for groups 2396, 27919 and 48991 without
+    accepted events. All 35 release files matched; 32 pre-existing non-target source hashes and every non-target
+    environment line were preserved. All 7,964 historical event rows and all 7,955 full job rows matched the backup,
+    with unchanged counts. No live hospital business request was sent by verification. Hospital ACK/persistence
+    assumptions remain unresolved.
+  source: docs/deployments/urmila-2396-20261219.md; production /opt/nandico-addon/URMILA_DEPLOYMENT.json
+  updated_at: '2026-12-19'
 - id: mark-uploaded-regressions-20261219
   status: supported
   claim: In the exercised scenarios the updated adapter sends lower camelCase upload JSON and multipart report bytes
@@ -107,3 +121,7 @@ fingerprints:
   commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d base, plus scoped Urmila release; workspace has unrelated pre-existing
     changes
   cli: Postman CLI 1.75.0; Node 24.21.0
+- id: urmila-production-20261219
+  date: '2026-12-19'
+  commit: 0cbc0e1403e4d041701d1b15238b5c91d7d1392e
+  cli: Postman CLI 1.75.0 local; production Node runtime /usr/local/bin/node
