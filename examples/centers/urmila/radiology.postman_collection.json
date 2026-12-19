@@ -156,14 +156,15 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Hospital write HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
-              "pm.test('Hospital acknowledgement matches provisional local policy', () => {",
+              "pm.test('Upload acknowledgement matches observed Urmila success format', () => {",
               "  if (!pm.response.text().trim()) return;",
               "  const ack = pm.response.json();",
               "  pm.expect(ack !== null && typeof ack === 'object' && !Array.isArray(ack)).to.equal(true);",
               "  pm.expect(ack.success === false || ack.status === false || !!ack.error || ack.IsSuccess === false).to.equal(false);",
-              "  pm.expect(ack.success === true || ack.IsSuccess === true).to.equal(true);",
+              "  pm.expect(ack.status === 'success' || ack.success === true || ack.IsSuccess === true).to.equal(true);",
               "});",
-              "// Real hospital acknowledgement semantics are not documented; confirm the final order state."
+              "// Observed in the user's existing Postman response: HTTP 200, status:\"success\", data:\"Marked as Uploaded\".",
+              "// This is API acceptance; verify clinical state separately."
             ]
           }
         }

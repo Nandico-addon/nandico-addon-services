@@ -50,15 +50,21 @@ redirects, non-PDF bytes and oversized bodies. The 20 MiB PDF and 5 MiB worklist
 limits are local policies, not hospital guarantees. TLS verification stays on.
 The separate loopback simulation override is rejected in production.
 
-Report acknowledgements are not specified in the PDF; the supplied upload cURL
-also omits its response. Until the successful
-upload status/body is supplied, provisional local policy accepts empty 2xx
-or JSON `success:true` / `IsSuccess:true` without explicit rejection fields.
-This does not establish hospital persistence or clinical release. Unknown
-response bodies, timeouts, oversized ACKs, interrupted jobs and server errors
+The user's already-received Postman upload response was inspected on 19 December
+2026: HTTP 200 with `{"status":"success","data":"Marked as Uploaded"}`.
+Upload jobs accept this `status:"success"` acknowledgement, while explicit
+rejection fields take precedence. The inspected request used the placeholder
+`yourserver.com` ZIP URL: API acknowledgement does not establish ZIP availability
+or hospital persistence. No additional hospital request was sent to inspect it.
+
+Report acknowledgements remain unspecified in the PDF. Existing provisional
+policy accepts empty 2xx or JSON `success:true` / `IsSuccess:true` without
+explicit rejection fields; the upload-only status flag does not change reports.
+Unknown bodies, timeouts, oversized ACKs, interrupted jobs and server errors
 require review rather than automatic resend. Explicit rejection/auth failures
 fail; HTTP 429 retries through the existing worker. PDF availability failures
-may retry before any hospital POST. Confirm the real ACK before activation.
+may retry before any hospital POST. Historical review jobs are not automatically
+retried or reclassified when acknowledgement support changes.
 
 ## Worklist from code
 

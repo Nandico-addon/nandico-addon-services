@@ -139,7 +139,8 @@ test('Urmila real receiver, datastore, worker, fetch CLI and saved collections u
   await t.test('known rate limits retry; uncertain writes and unknown acknowledgements require review', async () => {
     for (const [order, status] of [['SIM-429', 'retry_wait'], ['SIM-500', 'needs_review'], ['SIM-400', 'failed'],
       ['SIM-401', 'failed'], ['SIM-HTML', 'needs_review'], ['SIM-REDIRECT', 'failed'], ['SIM-REJECTED', 'failed'],
-      ['SIM-UNKNOWN', 'needs_review'], ['SIM-LARGE-ACK', 'needs_review'], ['SIM-JSON-SUCCESS', 'accepted']]) {
+      ['SIM-UNKNOWN', 'needs_review'], ['SIM-LARGE-ACK', 'needs_review'], ['SIM-JSON-SUCCESS', 'accepted'],
+      ['SIM-STATUS-SUCCESS', 'needs_review'], ['SIM-CONFLICT-STATUS', 'failed']]) {
       const value = event(order);
       assert.equal((await post(value)).status, 200); await settled();
       assert.equal(jobFor(value).status, status, order);
@@ -148,7 +149,8 @@ test('Urmila real receiver, datastore, worker, fetch CLI and saved collections u
     await assert.rejects(provider.send({ group: urmilaConfig(config.providerEnv),
       action: 'send_report', event: event('SIM-TIMEOUT') }), { code: 'URMILA_CONNECTION_UNKNOWN', ambiguous: true });
     for (const [order, status] of [['SIM-429', 'retry_wait'], ['SIM-500', 'needs_review'], ['SIM-UNKNOWN', 'needs_review'],
-      ['SIM-400', 'failed'], ['SIM-JSON-SUCCESS', 'accepted']]) {
+      ['SIM-400', 'failed'], ['SIM-JSON-SUCCESS', 'accepted'], ['SIM-STATUS-SUCCESS', 'accepted'],
+      ['SIM-CONFLICT-STATUS', 'failed'], ['SIM-ERROR-STATUS', 'needs_review'], ['SIM-EMPTY-ACK', 'accepted']]) {
       const value = upload(order);
       assert.equal((await post(value)).status, 200); await settled();
       assert.equal(jobFor(value).status, status, order);

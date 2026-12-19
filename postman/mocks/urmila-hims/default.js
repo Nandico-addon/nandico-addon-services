@@ -55,8 +55,14 @@ http.createServer(async (req, res) => {
   if (detail.orderId === 'SIM-UNKNOWN') return answer(200, { message: 'unconfirmed' });
   if (detail.orderId === 'SIM-LARGE-ACK') return answer(200, { message: 'x'.repeat(70000) });
   if (detail.orderId === 'SIM-JSON-SUCCESS') return answer(200, { success: true });
+  if (detail.orderId === 'SIM-STATUS-SUCCESS') return answer(200, { status: 'success', data: 'Marked as Uploaded' });
+  if (detail.orderId === 'SIM-CONFLICT-STATUS') return answer(200, { status: 'success', success: false, data: 'Marked as Uploaded' });
+  if (detail.orderId === 'SIM-ERROR-STATUS') return answer(200, { status: 'error', data: 'Synthetic failure' });
+  if (detail.orderId === 'SIM-EMPTY-ACK') return answer(200);
   if (detail.orderId === 'SIM-TIMEOUT') { setTimeout(() => answer(200), 500); return; }
-  // Empty 2xx is local provisional ACK policy; real ACK body is still pending.
+  // Match the user's already-received successful upload response. Other
+  // failure controls above remain synthetic; report ACK is still provisional.
+  if (url.pathname === '/api/v1/mark-uploaded') return answer(200, { status: 'success', data: 'Marked as Uploaded' });
   return answer(200);
 }).listen(process.env.PORT || 4503);
 

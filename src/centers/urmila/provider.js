@@ -155,8 +155,9 @@ class UrmilaHimsProvider {
       });
     }
     if (response.body.trim()) {
-      // Provisional local policy: explicit JSON success or empty 2xx.
-      // The vendor PDF omits ACK semantics; unknown bodies require review.
+      // The user's existing mark-uploaded Postman response was HTTP 200 with
+      // {status:"success", data:"Marked as Uploaded"}. Scope that observed
+      // success flag to uploads; report ACK semantics remain provisional.
       let acknowledgement;
       try { acknowledgement = JSON.parse(response.body); }
       catch { throw new ProviderError('URMILA_ACK_UNKNOWN', { ambiguous: true }); }
@@ -166,7 +167,10 @@ class UrmilaHimsProvider {
       if (acknowledgement.success === false || acknowledgement.status === false || acknowledgement.error || acknowledgement.IsSuccess === false) {
         throw new ProviderError('URMILA_REJECTED');
       }
-      if (acknowledgement.success !== true && acknowledgement.IsSuccess !== true) throw new ProviderError('URMILA_ACK_UNKNOWN', { ambiguous: true });
+      const uploadAccepted = action === 'mark_uploaded' && acknowledgement.status === 'success';
+      if (acknowledgement.success !== true && acknowledgement.IsSuccess !== true && !uploadAccepted) {
+        throw new ProviderError('URMILA_ACK_UNKNOWN', { ambiguous: true });
+      }
     }
     return { status: 'accepted' };
   }

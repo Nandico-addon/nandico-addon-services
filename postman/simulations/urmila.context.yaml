@@ -55,18 +55,27 @@ assumptions:
   source: src/centers/urmila/worklist.js; test/centers/urmila/unit.test.js; test/centers/urmila/simulation.test.js;
     local-20261214
   updated_at: '2026-12-14'
+- id: upload-acknowledgement-20261219
+  status: supported
+  claim: The user's existing successful mark-uploaded response uses HTTP 200 and JSON status success.
+  reason: Read the already-open Postman response without sending a request. Its body was
+    '{"status":"success","data":"Marked as Uploaded"}'. The request used a placeholder yourserver.com ZIP URL,
+    so this evidence establishes acknowledgement format rather than ZIP availability or hospital persistence.
+  verification: The local HTTP simulation accepts this envelope for uploads, rejects conflicting explicit rejection
+    fields, and leaves the same upload-only status flag unknown for reports. Historical review jobs remain unchanged.
+  source: User-run Postman response inspected 19 December 2026; src/centers/urmila/provider.js;
+    postman/mocks/urmila-hims/default.js; test/centers/urmila/simulation.test.js
+  updated_at: '2026-12-19'
 - id: report-acknowledgement
   status: unknown
-  claim: Empty 2xx or explicit JSON success:true or IsSuccess:true without rejection fields signifies accepted report
-    delivery.
-  reason: This is provisional local policy. The PDF omits acknowledgement semantics; the user's successful upload
-    confirmation does not include its exact HTTP status/body or establish persistence.
-  verification: The local suite accepts its modeled empty 200 and JSON success, rejects explicit failures, and puts
-    HTML, unknown or oversized ACKs, timeouts and server errors into review. The actual successful upload status/body
-    must be confirmed before activation.
-  source: src/centers/urmila/provider.js; postman/mocks/urmila-hims/default.js; test/centers/urmila/simulation.test.js;
-    local-20261214
-  updated_at: '2026-12-14'
+  claim: Empty 2xx or explicit JSON success:true or IsSuccess:true without rejection fields signifies accepted report delivery.
+  reason: This remains provisional local policy. The PDF omits report acknowledgement semantics, and the observed
+    upload response does not establish report acknowledgements or clinical persistence.
+  verification: The local suite accepts modeled empty 200 and boolean JSON success, rejects explicit failures, and puts
+    HTML, unknown or oversized ACKs, timeouts and server errors into review. Upload-only status success remains
+    unknown for reports. A real successful report response is still needed to confirm report ACK semantics.
+  source: src/centers/urmila/provider.js; postman/mocks/urmila-hims/default.js; test/centers/urmila/simulation.test.js
+  updated_at: '2026-12-19'
 - id: study-upload-operation
   status: supported
   claim: The user-supplied Urmila upload contract is POST /api/v1/mark-uploaded with JSON orderId and zipFilePath.
