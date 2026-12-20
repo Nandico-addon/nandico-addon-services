@@ -2,7 +2,21 @@
 
 const { ProviderError } = require('../../shared/utils/errors');
 
+function todayWorklistDates(now = new Date()) {
+  // Urmila is in India; a UTC/server timezone must not shift the hospital day.
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now).map(part => [part.type, part.value]));
+  const today = `${parts.year}/${parts.month}/${parts.day}`;
+  return { startDate: today, endDate: today };
+}
+
 function worklistQuery({ startDate, endDate } = {}) {
+  // Normal use fetches only today. Supply both dates explicitly for testing;
+  // never silently fill half a custom range from the current date.
+  if (startDate === undefined && endDate === undefined) {
+    ({ startDate, endDate } = todayWorklistDates());
+  }
   for (const value of [startDate, endDate]) {
     const iso = typeof value === 'string' ? value.replaceAll('/', '-') : '';
     const date = new Date(iso + 'T00:00:00Z');
@@ -31,4 +45,4 @@ function validateWorklist(response) {
   return rows;
 }
 
-module.exports = { worklistQuery, validateWorklist };
+module.exports = { todayWorklistDates, worklistQuery, validateWorklist };

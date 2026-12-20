@@ -13,6 +13,7 @@ const { loadConfig } = require('../../../src/shared/config/env');
 const { createLogger } = require('../../../src/shared/utils/logger');
 const { sign, send } = require('../../../scripts/send-event');
 const { UrmilaHimsProvider, urmilaConfig } = require('../../../src/centers/urmila');
+const { todayWorklistDates } = require('../../../src/centers/urmila/worklist');
 
 const simulation = process.env.HIMS_URMILA_SIMULATION_URL;
 const credentials = { user: 'nandico', password: 'synthetic-password', secret: 'synthetic-secret' };
@@ -72,6 +73,32 @@ test('Urmila real receiver, datastore, worker, fetch CLI and saved collections u
       ...process.env, NODE_ENV: 'test', HIMS_URMILA_SIMULATION_URL: simulation,
     } });
     assert.equal(JSON.parse(stdout)[0].orderId, '0001134');
+    assert.equal(app.repository.listJobs().length, 0);
+  });
+  await t.test('normal worklist fetch and CLI request only today; partial testing ranges send nothing', async () => {
+    const provider = new UrmilaHimsProvider(config);
+    const before = todayWorklistDates();
+    await provider.fetchWorklist();
+    const providerCall = (await calls()).at(-1);
+    const { stdout } = await promisify(execFile)(process.execPath, ['src/centers/urmila/scripts/fetch-worklist.js'], {
+      env: { ...process.env, TZ: 'Pacific/Honolulu', NODE_ENV: 'test', HIMS_URMILA_SIMULATION_URL: simulation },
+    });
+    assert.equal(JSON.parse(stdout)[0].orderId, '0001134');
+    const cliCall = (await calls()).at(-1);
+    const validDays = [before.startDate, todayWorklistDates().startDate];
+    for (const call of [providerCall, cliCall]) {
+      assert.equal(call.path, '/api/v1/worklist');
+      assert.equal(call.method, 'GET');
+      assert.ok(validDays.includes(call.query.startDate));
+      assert.deepEqual(call.query, { startDate: call.query.startDate, endDate: call.query.startDate });
+      assert.equal(call.noCredentials, true);
+    }
+    const callCount = (await calls()).length;
+    await assert.rejects(promisify(execFile)(process.execPath, ['src/centers/urmila/scripts/fetch-worklist.js',
+      '--start-date', '2026/11/01'], { env: {
+      ...process.env, NODE_ENV: 'test', HIMS_URMILA_SIMULATION_URL: simulation,
+    } }), error => error.code === 1 && error.stderr.includes('URMILA_WORKLIST_DATE_INVALID'));
+    assert.equal((await calls()).length, callCount);
     assert.equal(app.repository.listJobs().length, 0);
   });
   await t.test('incoming Basic/HMAC auth remains required before any job or vendor call', async () => {

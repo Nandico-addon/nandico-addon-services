@@ -68,15 +68,27 @@ retried or reclassified when acknowledgement support changes.
 
 ## Worklist from code
 
+Normal use fetches only the current hospital day in **Asia/Kolkata**. The day is
+calculated on each invocation, independently of the computer/server timezone:
+
+```bash
+npm run fetch:urmila
+```
+
+For testing, supply both dates to override today's single-day query:
+
 ```bash
 npm run fetch:urmila -- --start-date 2026/11/01 --end-date 2026/12/11
 ```
 
 This explicitly invoked command retrieves patient data and writes JSON to its
 standard output; it does not create delivery jobs or install polling/listeners.
-Both dates must be real `YYYY/MM/DD` dates, with end on/after start. Slashes are
-encoded as `%2F`. No modality parameter is sent. Date inclusivity and timezone
-remain unconfirmed. The adapter accepts arrays and up to three JSON string
+Custom dates must both be real `YYYY/MM/DD` dates, with end on/after start;
+a partial range is rejected before HTTP. Slashes are encoded as `%2F`. No
+modality parameter is sent. The chosen hospital-day default is local policy;
+the vendor's date inclusivity and timezone semantics remain unconfirmed.
+This Node command is explicitly invoked; the separate Python scanner app is
+described below. The adapter accepts arrays and up to three JSON string
 wrappers, matching the encoded array visible in the user's existing Postman
 response. Each row must have a nonempty string `orderId`. Optional vendor fields,
 blank modalities, birth-date formats and leading zeros are retained unchanged.
@@ -143,6 +155,20 @@ unchanged. Activation results are recorded in `docs/deployments/`.
 Before an authorized deployment, run all center regressions, back up
 code/private environment/datastore, and verify every center's health and safe
 ingress/configuration after an authorized deployment. Never rewrite historical
-events/jobs or lose newly accepted work on rollback. This Node integration does
-not install a Windows DICOM worklist service; the worklist fetch API is available
-for a separately scoped scanner client.
+events/jobs or lose newly accepted work on rollback. The Node backend does not install scanner listeners. The separate Python
+worklist source kit below supplies that scanner-facing role.
+
+## MediMind-style Python scanner app
+
+The separate [worklist app](fetch%20worklist%20code/WINDOWS.md) follows the supplied
+`medimind-ris.zip` Windows bundle and companion `medimind-ris (1).zip` Python
+source layout. Its own `main.py`, `config.txt`, `utils/utils.py`, requirements,
+build scripts, rotating logs and DICOM MWL listeners are confined to this center.
+The portable source kit is `fetch.zip`; no downloaded binary or API key is reused.
+
+Normal C-FIND queries fetch only today's India date. To test a custom day from
+VS Code, run `python main.py --test-date 2026/11/01` in **fetch worklist code**;
+add `--fetch-only` to inspect JSON immediately without listeners. See `WINDOWS.md`
+for Python setup, scanner configuration, blank-modality handling and native
+Windows builds. Default AE is `URMILA_MWL`, ports 22396–22401, group 2396.
+No startup task or live API request is created by adding the source kit.

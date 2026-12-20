@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-20",
+  "kind": "source kit; native Windows build required",
+  "files": {
+    "build-windows.ps1": "bb0243392327b4d2c6959e29163fb3645344e4733b117d60044e40956246f3e7",
+    "diagnose-startup.py": "27062f2e28df53e57d73f2ea7b7c81f1778164df384ea5c84c3d504379d60336",
+    "build.ps1": "3a80bb956e6ae5f6539883040360716e2bdf0aea995452fa6a05ce931b5cfe12",
+    "requirements.txt": "a263080cf74978bdd929ba738a533ab12dafe027122b7ef57858e3a416822e9a",
+    "Disable Startup.cmd": "23727ded8ce9c63c73d6bb932bef53708c6e80072f7de46e5f610a0c171c99a8",
+    "Stop Worklist.cmd": "0a39afdfe8fda7ad0f7155f8804e88cc9f794a84042f29b32234ae7756232f2d",
+    "Start Worklist.cmd": "935a10327cab7227d880875cf254024e5ec24b571eab8cd3ea086b3f48c0bafe",
+    "Check Status.cmd": "bf9d732ac45c4ab136e9cd945442c19779285ed316c038333e07ee2d2ac3a582",
+    "main.py": "cb79edc84a3282f938d4f2c030d396cf0fdc6cac923fba2fcf685a544f58c6b5",
+    "config.txt": "19adba3222719271640df83e8278a58407e2707534bb90df96c384e5c2e846b2",
+    "Enable Startup.cmd": "8bedb398aa935840f22330df726b4ed9e51ea0abd5a7b7b9b19a2ecb7a97d8af",
+    "REFERENCE.md": "5812246f7bbe7ba49dd148489766a2437e479b395545325ef243ac2e347c4318",
+    "WINDOWS.md": "75306b8729d5ca460337cf4b61d5a41dd24f59455d60f0a12c804115ca01c523",
+    "Enable PC Startup.cmd": "c1244b8918f3fa49b7d182dbd58904c32fff2d77f212c349ae3c3e27139dcb7b",
+    "test_worklist.py": "d154a32364c49409d7adf94a7f9fc55891a9140d5d443b1f99e277229e3795bd",
+    ".gitignore": "eb1434e5a2e41726343346b6cb9bcc0770ff685df371d1a9397a7bcd8fa25f1c",
+    "manage-startup.ps1": "19ed41af4a6562b9c50e2eadb9762b062a589b15e2fb1843906d0d1ad1bc8e2b",
+    "utils/utils.py": "7aa3a279d0937e8082b476b09e5341fb7c71b341defc55fac483ba28353a4617",
+    "fixtures/fuji-worklist-query.json": "c2390163a2644a410d720d5baf377bbd30b8048989b5debef1dc0c08a4e003e6",
+    "fixtures/siemens-worklist-query.json": "35c70409947edcb10df523c887b40a9ed3855fe6837df04c1b62013d05486f57"
+  },
+  "localTests": {
+    "pythonHttpDicom": 17,
+    "nodeUnit": 53,
+    "hims": 14,
+    "msgclub": 9,
+    "jeevandan": 12,
+    "urmila": 14
+  },
+  "protectedFilesUnchanged": 4418,
+  "liveHospitalRequests": 0,
+  "windowsBuildVerified": false,
+  "blankModality": "requires confirmed configuration; no default guess"
+}

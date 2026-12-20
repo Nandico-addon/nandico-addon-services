@@ -1,0 +1,25 @@
+[ris]
+CT={"port": 22396}
+MR={"port": 22397}
+US={"port": 22398}
+DX={"port": 22399}
+CR={"port": 22400}
+MG={"port": 22401}
+
+[urmila]
+base_url=https://rdinterface.umhraipur.com/api/v1
+group_id=2396
+timeout_seconds=20
+; Set only after confirming the hospital modality for blank-modality orders.
+; Example: CT. Blank means those orders fail explicitly rather than guessing.
+blank_modality=
+; Local synthetic tests only; also requires URMILA_WORKLIST_TEST_MODE=1.
+simulation_url=
+
+[dicom]
+host=0.0.0.0
+ae_title=URMILA_MWL
+
+[logging]
+; Full payload logging contains patient information. Metadata only by default.
+log_payloads=false

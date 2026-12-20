@@ -3,6 +3,33 @@ purpose:
   unblocks: Local validation of the real Urmila adapter, authenticated receiver, datastore, worker, fetch CLI and
     saved Postman collections without live hospital calls.
 assumptions:
+- id: medimind-style-scanner-app-20261220
+  status: supported
+  claim: Urmila has a separate MediMind-style Python worklist source kit with scanner-triggered local DICOM listeners.
+  reason: The user supplied medimind-ris.zip and requested this pattern for Urmila and future worklist apps while
+    preserving KRJ and Ramsnehi. The companion Python source archive was inspected without running its executable.
+  verification: Seventeen real local HTTP/DICOM tests passed for all six configurable listener types, today's
+    India date, explicit custom dates, bounded JSON normalization, exact identifiers, UID stability, blank-modality
+    rejection/explicit mapping, Siemens/Fuji matching, failures and metadata-only logs. All five backend suites passed.
+    No live hospital request or startup task was created. Native Windows build/scanner-display verification remains
+    pending; blank API modalities need the hospital's confirmed mapping. Existing centers and shared files were preserved.
+  source: src/centers/urmila/fetch worklist code/REFERENCE.md; src/centers/urmila/fetch worklist code/WINDOWS.md;
+    src/centers/urmila/fetch worklist code/test_worklist.py; AGENTS.md
+  updated_at: '2026-12-20'
+- id: today-worklist-default-20261220
+  status: supported
+  claim: Urmila's worklist fetcher requests only today's hospital day by default, with explicit custom dates for testing.
+  reason: The user requested today's data during normal use and custom dates during testing, preserving KRJ and Ramsnehi.
+    Asia/Kolkata determines the hospital day even when the host runs in another timezone. The day is recalculated
+    for every fetch. Both testing dates must be supplied; partial ranges fail before HTTP.
+  verification: npm test passed 53 checks (8 simulation gates skipped), including Indian midnight, year rollover
+    and leap-day boundaries. The Urmila local HTTP simulation passed 14 checks with 94 synthetic HTTP events;
+    the provider and CLI sent equal startDate/endDate for today, and custom ranges retained the supplied dates.
+    Hashes of 2,219 protected KRJ/Ramsnehi/shared/config files matched the pre-change workspace. No hospital API
+    request was sent. This is the local fetcher, without a polling scheduler or Windows DICOM listener.
+  source: src/centers/urmila/worklist.js; src/centers/urmila/README.md; test/centers/urmila/unit.test.js;
+    test/centers/urmila/simulation.test.js
+  updated_at: '2026-12-20'
 - id: production-test-routing-2396-20261219
   status: supported
   claim: Production receiver group 2396 routes to Urmila for upload/report testing while KRJ and Ramsnehi settings

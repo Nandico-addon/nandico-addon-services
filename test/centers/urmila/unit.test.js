@@ -9,7 +9,7 @@ const { loadConfig } = require('../../../src/shared/config/env');
 const { getGroupConfig, planCenterJobs } = require('../../../src/centers');
 const { urmilaConfig, UrmilaHimsProvider } = require('../../../src/centers/urmila');
 const { orderId, reportForm, markUploadedPayload } = require('../../../src/centers/urmila/payload');
-const { worklistQuery, validateWorklist } = require('../../../src/centers/urmila/worklist');
+const { todayWorklistDates, worklistQuery, validateWorklist } = require('../../../src/centers/urmila/worklist');
 const { OutboxRepository } = require('../../../src/shared/repositories/outbox.repository');
 
 const env = { BASIC_PASSWORD: 'synthetic-password', HMAC_SECRET: 'synthetic-secret',
@@ -86,10 +86,22 @@ test('Urmila sends exact lowercase orderid and actual PDF bytes with leading zer
   assert.deepEqual(Buffer.from(await form.get('multipartFile').arrayBuffer()), bytes);
 });
 
+test('Urmila today-only worklist uses the hospital day across Indian midnight and year boundaries', () => {
+  for (const [instant, day] of [
+    ['2026-12-19T18:29:59Z', '2026/12/19'],
+    ['2026-12-19T18:30:00Z', '2026/12/20'],
+    ['2026-12-31T18:30:00Z', '2027/01/01'],
+    ['2028-02-28T18:30:00Z', '2028/02/29'],
+  ]) {
+    assert.deepEqual(todayWorklistDates(new Date(instant)), { startDate: day, endDate: day });
+  }
+});
+
 test('Urmila worklist encodes real slash dates, unwraps JSON string arrays, and preserves vendor fields', () => {
   assert.equal(worklistQuery({ startDate: '2026/11/01', endDate: '2026/12/11' }).toString(),
     'startDate=2026%2F11%2F01&endDate=2026%2F12%2F11');
-  for (const query of [undefined, { startDate: '2026/02/30', endDate: '2026/12/11' },
+  for (const query of [{ startDate: '2026/11/01' }, { endDate: '2026/12/11' },
+    { startDate: '', endDate: '' }, { startDate: '2026/02/30', endDate: '2026/12/11' },
     { startDate: '2026-11-01', endDate: '2026/12/11' }, { startDate: '2026/12/12', endDate: '2026/12/11' }]) {
     assert.throws(() => worklistQuery(query));
   }
