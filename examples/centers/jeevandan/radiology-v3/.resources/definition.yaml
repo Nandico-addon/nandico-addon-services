@@ -1,0 +1,55 @@
+$kind: collection
+name: Jeevandan Hospital — Nandico Radiology API
+description: "Source: Nandico Radiology API Technical Documentation.pdf, Jeevandan Hospital v1.0, 29 November 2026, Integration Review / UAT. All three documented endpoints. Set apiToken privately; no embedded credentials. Both POST requests skip until allowLiveHimsWrite=true. Use designated test investigations. Report acknowledgement remains provisional; the PDF ends at section 6.5. TLS verification stays enabled."
+variables:
+  baseUrl: https://api.jeevandanhealth.org/api/v1
+  apiToken: ""
+  startDate: 2026-11-01
+  endDate: 2026-11-30
+  modality: CT
+  allowLiveHimsWrite: "false"
+  orderId: ""
+  shareLink: ""
+  reportFile: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const fail = message => { console.error('Jeevandan request blocked: ' + message); pm.execution.skipRequest(); throw new Error(message); };
+      const isWrite = pm.request.method !== 'GET';
+      if (isWrite && String(pm.variables.get('allowLiveHimsWrite')) !== 'true') {
+        console.warn('Jeevandan write skipped: allowLiveHimsWrite is not true. No upload or report was sent. Configure the designated order and shareLink/file before enabling writes yourself.');
+        pm.execution.skipRequest();
+      } else {
+        let base;
+        try { base = new URL(pm.variables.get('baseUrl')); } catch { fail('Set a valid baseUrl'); }
+        const local = base.protocol === 'http:' && base.hostname === '127.0.0.1' && base.pathname === '/jeevandan_hims/api/v1';
+        if ((!local && base.href !== 'https://api.jeevandanhealth.org/api/v1') || base.username || base.password || base.search || base.hash) fail('Use the documented HTTPS baseUrl or the local Jeevandan simulation');
+        const token = String(pm.variables.get('apiToken') || '');
+        if (!/^[A-Za-z0-9._~+\/-]+=*$/.test(token)) fail('Set apiToken in your private Postman environment');
+        if (!isWrite) {
+          for (const key of ['startDate', 'endDate']) {
+            const value = String(pm.variables.get(key) || '');
+            const parsed = new Date(value + 'T00:00:00Z');
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) fail(key + ' must be a valid YYYY-MM-DD date');
+          }
+          if (pm.variables.get('endDate') < pm.variables.get('startDate')) fail('endDate must be on or after startDate');
+          if (!['CT', 'MRI', 'MR', 'XR', 'US'].includes(String(pm.variables.get('modality')))) fail('Select CT, MRI, MR, XR or US; confirm vendor support in UAT');
+        } else {
+          const orderId = String(pm.variables.get('orderId') || '');
+          if (!orderId.trim() || orderId.length > 256 || /[\r\n\0]/.test(orderId)) fail('Set the unchanged orderId of a designated test investigation');
+          if (pm.info.requestName === 'Mark uploaded') {
+            const shareLink = String(pm.variables.get('shareLink') || '');
+            let url;
+            try { url = new URL(shareLink); } catch { fail('Set a valid HTTPS imaging shareLink'); }
+            if (url.protocol !== 'https:' || url.username || url.password || shareLink.length > 4096 || /[\r\n\0]/.test(shareLink)) fail('Set a valid HTTPS imaging shareLink');
+            pm.variables.set('markUploadedBody', JSON.stringify({ orderId, shareLink }));
+          }
+        }
+      }
+    language: text/javascript
+auth:
+  - id: 9654d6a3-0e42-4957-ae1e-e7ce6f05cacf
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{apiToken}}"

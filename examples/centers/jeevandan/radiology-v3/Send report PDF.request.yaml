@@ -1,0 +1,30 @@
+$kind: http-request
+description: "Select a local PDF in multipartFile, or set reportFile to its local path. Postman generates Content-Type and its multipart boundary. Send actual PDF bytes, not a report URL. The supplied document ends at section 6.5: report success/error bodies and size limits are unspecified. The assertions below use the adapter UAT policy and must be confirmed with the hospital."
+url: "{{baseUrl}}/send-report"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: formdata
+  content:
+    - type: text
+      key: orderId
+      value: "{{orderId}}"
+    - type: file
+      key: multipartFile
+      src: "{{reportFile}}"
+      contentType: application/pdf
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Provisional report HTTP acknowledgement is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));
+      pm.test('Provisional report body is empty or explicit JSON success', () => {
+        if (pm.response.text().trim()) {
+          const body = pm.response.json();
+          pm.expect(body && typeof body === 'object' && !Array.isArray(body)).to.equal(true);
+          pm.expect(body.success === true || body.IsSuccess === true).to.equal(true);
+          pm.expect(body.success === false || body.status === false || Boolean(body.error) || body.IsSuccess === false).to.equal(false);
+        }
+      });
+    language: text/javascript
+order: 3000

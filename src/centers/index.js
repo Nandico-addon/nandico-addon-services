@@ -2,7 +2,7 @@
 
 // Register each center once. A center owns its configuration, optional custom
 // workflow, environment validation and center-specific provider implementations.
-const centers = [require('./ramsnehi'), require('./krj'), require('./urmila')];
+const centers = [require('./ramsnehi'), require('./krj'), require('./jeevandan'), require('./urmila')];
 
 function createCenterRegistry(configurations) {
   const groups = new Map();

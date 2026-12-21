@@ -1,0 +1,21 @@
+name: Jeevandan PACS outbox — local demo 2396
+values:
+  - key: addonBaseUrl
+    value: 'http://127.0.0.1:3999'
+  - key: basicUser
+    value: 'nandico'
+  - key: basicPassword
+    secret: true
+  - key: hmacSecret
+    secret: true
+  - key: groupId
+    value: '2396'
+    description: 'Local demo only. Production 2396 belongs to Urmila.'
+  - key: allowHimsSend
+    value: 'false'
+  - key: orderId
+    value: ''
+  - key: shareLink
+    value: ''
+  - key: reportPdfLink
+    value: ''

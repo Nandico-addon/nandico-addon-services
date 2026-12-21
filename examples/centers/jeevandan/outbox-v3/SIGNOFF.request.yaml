@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{addonBaseUrl}}/outbox"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Timestamp: "{{timestamp}}"
+  X-Signature: "{{signature}}"
+body:
+  type: json
+  content: "{{eventBody}}"
+order: 2000

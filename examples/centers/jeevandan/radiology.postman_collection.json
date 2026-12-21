@@ -1,0 +1,246 @@
+{
+  "info": {
+    "name": "Jeevandan Hospital \u2014 Nandico Radiology API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Source: Nandico Radiology API Technical Documentation.pdf, Jeevandan Hospital v1.0, 29 November 2026, Integration Review / UAT. All three documented endpoints. Set apiToken privately; no embedded credentials. Both POST requests skip until allowLiveHimsWrite=true. Use designated test investigations. Report acknowledgement remains provisional; the PDF ends at section 6.5. TLS verification stays enabled."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.jeevandanhealth.org/api/v1"
+    },
+    {
+      "key": "apiToken",
+      "value": ""
+    },
+    {
+      "key": "startDate",
+      "value": "2026-11-01"
+    },
+    {
+      "key": "endDate",
+      "value": "2026-11-30"
+    },
+    {
+      "key": "modality",
+      "value": "CT"
+    },
+    {
+      "key": "allowLiveHimsWrite",
+      "value": "false"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "shareLink",
+      "value": ""
+    },
+    {
+      "key": "reportFile",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const fail = message => { console.error('Jeevandan request blocked: ' + message); pm.execution.skipRequest(); throw new Error(message); };",
+          "const isWrite = pm.request.method !== 'GET';",
+          "if (isWrite && String(pm.variables.get('allowLiveHimsWrite')) !== 'true') {",
+          "  console.warn('Jeevandan write skipped: allowLiveHimsWrite is not true. No upload or report was sent. Configure the designated order and shareLink/file before enabling writes yourself.');",
+          "  pm.execution.skipRequest();",
+          "} else {",
+          "  let base;",
+          "  try { base = new URL(pm.variables.get('baseUrl')); } catch { fail('Set a valid baseUrl'); }",
+          "  const local = base.protocol === 'http:' && base.hostname === '127.0.0.1' && base.pathname === '/jeevandan_hims/api/v1';",
+          "  if ((!local && base.href !== 'https://api.jeevandanhealth.org/api/v1') || base.username || base.password || base.search || base.hash) fail('Use the documented HTTPS baseUrl or the local Jeevandan simulation');",
+          "  const token = String(pm.variables.get('apiToken') || '');",
+          "  if (!/^[A-Za-z0-9._~+\\/-]+=*$/.test(token)) fail('Set apiToken in your private Postman environment');",
+          "  if (!isWrite) {",
+          "    for (const key of ['startDate', 'endDate']) {",
+          "      const value = String(pm.variables.get(key) || '');",
+          "      const parsed = new Date(value + 'T00:00:00Z');",
+          "      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) fail(key + ' must be a valid YYYY-MM-DD date');",
+          "    }",
+          "    if (pm.variables.get('endDate') < pm.variables.get('startDate')) fail('endDate must be on or after startDate');",
+          "    if (!['CT', 'MRI', 'MR', 'XR', 'US'].includes(String(pm.variables.get('modality')))) fail('Select CT, MRI, MR, XR or US; confirm vendor support in UAT');",
+          "  } else {",
+          "    const orderId = String(pm.variables.get('orderId') || '');",
+          "    if (!orderId.trim() || orderId.length > 256 || /[\\r\\n\\0]/.test(orderId)) fail('Set the unchanged orderId of a designated test investigation');",
+          "    if (pm.info.requestName === 'Mark uploaded') {",
+          "      const shareLink = String(pm.variables.get('shareLink') || '');",
+          "      let url;",
+          "      try { url = new URL(shareLink); } catch { fail('Set a valid HTTPS imaging shareLink'); }",
+          "      if (url.protocol !== 'https:' || url.username || url.password || shareLink.length > 4096 || /[\\r\\n\\0]/.test(shareLink)) fail('Set a valid HTTPS imaging shareLink');",
+          "      pm.variables.set('markUploadedBody', JSON.stringify({ orderId, shareLink }));",
+          "    }",
+          "  }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Fetch worklist",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/worklist?startDate={{startDate}}&endDate={{endDate}}&modality={{modality}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "worklist"
+          ],
+          "query": [
+            {
+              "key": "startDate",
+              "value": "{{startDate}}"
+            },
+            {
+              "key": "endDate",
+              "value": "{{endDate}}"
+            },
+            {
+              "key": "modality",
+              "value": "{{modality}}"
+            }
+          ]
+        },
+        "description": "Inclusive YYYY-MM-DD range, IST. Modality codes require UAT confirmation. Retain each worklist orderId unchanged as the PACS accession/originReferenceId. No order is automatically selected for writes. Avoid exporting patient response bodies. The observed 1 December Postman response wraps rows in {orders, count}; the documented bare array is also supported."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.match(/application\\/json/i));",
+              "let rows;",
+              "pm.test('Worklist contains an orders array (bare array also allowed)', () => { const body = pm.response.json(); rows = Array.isArray(body) ? body : body && body.orders; pm.expect(Array.isArray(rows)).to.equal(true); });",
+              "if (Array.isArray(rows)) {",
+              "  pm.test('Rows follow the documented worklist shape', () => {",
+              "    for (const row of rows) {",
+              "      for (const key of ['patientName', 'birthDate', 'mobileNumber', 'referringDoctorName', 'referringDoctorMobileNumber', 'modality', 'testName', 'orderId']) pm.expect(row[key], key).to.be.a('string');",
+              "      pm.expect(['number', 'string']).to.include(typeof row.patientAge);",
+              "      pm.expect(row.orderId.trim()).not.to.equal('');",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mark uploaded",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/orders/mark-uploaded",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{markUploadedBody}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Set allowLiveHimsWrite=true only for a designated test order. Uses lower camelCase orderId and shareLink (the HTTPS study viewing URL). The document specifies HTTP 200 with an empty body. Coordinate updates to an existing imaging link with the hospital."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 acknowledgement', () => pm.response.to.have.status(200));",
+              "pm.test('Documented empty acknowledgement', () => pm.expect(pm.response.text().trim()).to.equal(''));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send report PDF",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/send-report",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "orderId",
+              "type": "text",
+              "value": "{{orderId}}"
+            },
+            {
+              "key": "multipartFile",
+              "type": "file",
+              "src": "{{reportFile}}",
+              "contentType": "application/pdf"
+            }
+          ]
+        },
+        "description": "Select a local PDF in multipartFile, or set reportFile to its local path. Postman generates Content-Type and its multipart boundary. Send actual PDF bytes, not a report URL. The supplied document ends at section 6.5: report success/error bodies and size limits are unspecified. The assertions below use the adapter UAT policy and must be confirmed with the hospital."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Provisional report HTTP acknowledgement is 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+              "pm.test('Provisional report body is empty or explicit JSON success', () => {",
+              "  if (pm.response.text().trim()) {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body && typeof body === 'object' && !Array.isArray(body)).to.equal(true);",
+              "    pm.expect(body.success === true || body.IsSuccess === true).to.equal(true);",
+              "    pm.expect(body.success === false || body.status === false || Boolean(body.error) || body.IsSuccess === false).to.equal(false);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

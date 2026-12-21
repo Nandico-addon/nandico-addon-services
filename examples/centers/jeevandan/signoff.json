@@ -1,0 +1,12 @@
+{
+  "id": 88002,
+  "type": "SIGNOFF",
+  "groupId": 2396,
+  "reportStatusId": 987654,
+  "payload": {
+    "reportStatusId": 987654,
+    "originReferenceId": "SYNTHETIC-0001134",
+    "hasReport": true,
+    "reportPdfLink": "https://pacs.example.com/report.pdf"
+  }
+}

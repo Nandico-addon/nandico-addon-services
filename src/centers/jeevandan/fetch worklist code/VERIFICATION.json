@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-21",
+  "kind": "source kit; native Windows build pending",
+  "files": {
+    "build-windows.ps1": "8d34749043f9f507ba91b23c175b6c4b5fea2500ec35ad848e764598204227af",
+    "diagnose-startup.py": "27062f2e28df53e57d73f2ea7b7c81f1778164df384ea5c84c3d504379d60336",
+    "build.ps1": "4230a7ca3694cb7fe92bb440316438f99cdc367744f4bc2f7a4f503a0af0c31c",
+    "requirements.txt": "a263080cf74978bdd929ba738a533ab12dafe027122b7ef57858e3a416822e9a",
+    "Disable Startup.cmd": "23727ded8ce9c63c73d6bb932bef53708c6e80072f7de46e5f610a0c171c99a8",
+    "Stop Worklist.cmd": "0a39afdfe8fda7ad0f7155f8804e88cc9f794a84042f29b32234ae7756232f2d",
+    "api-token.example.txt": "0e709baf45ce8ed3f8a2edc3e4254ed8aaf0bcf2a12e17c7f1b84b48fde0837a",
+    "Start Worklist.cmd": "935a10327cab7227d880875cf254024e5ec24b571eab8cd3ea086b3f48c0bafe",
+    "Check Status.cmd": "bf9d732ac45c4ab136e9cd945442c19779285ed316c038333e07ee2d2ac3a582",
+    "main.py": "01a4282aeb2f12c63bd6f2c3f1c06586568b6e1084f93c9f9f2ac3d588c502a9",
+    "config.txt": "d0ecbd51dce5109f524a7dc21641cdbb8aac4da68dfdcc57b13b32990cb553e3",
+    "Enable Startup.cmd": "8bedb398aa935840f22330df726b4ed9e51ea0abd5a7b7b9b19a2ecb7a97d8af",
+    "REFERENCE.md": "ac022904fc9c00022e30c52e71eff0241d4bf387fa9bf647ec8dd18dcae495bf",
+    "WINDOWS.md": "f369c15063cf2f26f46a68b2f0837a56dc72eeb31efb2cf72db73317ced466e3",
+    "Enable PC Startup.cmd": "c1244b8918f3fa49b7d182dbd58904c32fff2d77f212c349ae3c3e27139dcb7b",
+    "test_worklist.py": "20889f4a861c6ab55c0571ddc08120b7b767b9d61aaf131799b18d854d946256",
+    ".gitignore": "63cbe001d7b4691fb1c135458730706fc5e95ec99275e7b0c5772be99b8994af",
+    "manage-startup.ps1": "e8b270d5bf1fdf38f5d56aae09c96704f0578236348c24909fb0431a8603417b",
+    "utils/utils.py": "92bf07287bd46898093a392c1aa30f44307cc7e74da63df4e5b0182266d1afca",
+    "utils/__init__.py": "5f640190963a28ff3326a86af617ee79404659f22111d818f97c2176e422777e",
+    "fixtures/fuji-worklist-query.json": "c2390163a2644a410d720d5baf377bbd30b8048989b5debef1dc0c08a4e003e6",
+    "fixtures/siemens-worklist-query.json": "35c70409947edcb10df523c887b40a9ed3855fe6837df04c1b62013d05486f57"
+  },
+  "pythonHttpDicomTestsPassed": 19,
+  "nodeUnitPassed": 56,
+  "nodeUnitSkipped": 8,
+  "centerSuitesPassed": {
+    "hims": 14,
+    "msgclub": 9,
+    "urmila": 14,
+    "jeevandan": 16
+  },
+  "liveHospitalRequests": 0,
+  "productionActivated": false,
+  "productionGroup": "awaiting distinct confirmed group; 2396 remains Urmila"
+}

@@ -1,0 +1,61 @@
+$kind: collection
+name: Jeevandan PACS outbox — upload and sign-off
+description: Signed PACS events for Jeevandan. Uses user-selected demo group 2396; confirm the production group separately. originReferenceId -> orderId; shareLink -> shareLink. Report bytes are downloaded from reportPdfLink. Skips until allowHimsSend=true. Receiver acceptance does not prove hospital delivery; inspect jobs.
+variables:
+  addonBaseUrl: http://127.0.0.1:3999
+  basicUser: nandico
+  basicPassword: ""
+  hmacSecret: ""
+  allowHimsSend: "false"
+  groupId: "2396"
+  orderId: ""
+  shareLink: ""
+  reportPdfLink: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const fail = message => { pm.execution.skipRequest(); throw new Error(message); };
+      if (String(pm.variables.get('allowHimsSend')) !== 'true') {
+        pm.execution.skipRequest();
+      } else {
+        const { Buffer } = require('buffer');
+        const password = pm.variables.get('basicPassword');
+        const secret = pm.variables.get('hmacSecret');
+        if (!password || !secret) fail('Set incoming PACS basicPassword and hmacSecret');
+        const groupId = Number(pm.variables.get('groupId'));
+        const base = new URL(pm.variables.get('addonBaseUrl'));
+        if (!Number.isSafeInteger(groupId) || groupId <= 0) fail('Set a valid groupId');
+        if ([27919, 48991].includes(groupId)) fail('Use the confirmed Jeevandan group, distinct from KRJ and Ramsnehi');
+        const orderId = String(pm.variables.get('orderId') || '');
+        if (!orderId.trim()) fail('Set the controlled HIMS orderId (accession reference)');
+        const type = pm.info.requestName;
+        const now = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 19).replace('T', ' ');
+        const payload = { reportStatusId: 987654, originReferenceId: orderId, hasReport: type === 'SIGNOFF', reworked: false, urgent: false, critical: false };
+        if (type === 'STUDY_UPLOADED') {
+          const shareLink = String(pm.variables.get('shareLink') || '');
+          if (!shareLink.trim()) fail('Set the PACS study shareLink for this test');
+          Object.assign(payload, { shareLink, uploadCount: 1, imageCount: 120, seriesCount: 3, firstUploadCompletedAt: now, lastUploadCompletedAt: now });
+        } else {
+          const reportPdfLink = String(pm.variables.get('reportPdfLink') || '');
+          if (!reportPdfLink.trim()) fail('Set a downloadable PDF URL allowed by HIMS_JEEVANDAN_REPORT_HOSTS');
+          Object.assign(payload, { reportPdfLink, reportFileName: 'test-report.pdf' });
+        }
+        const raw = JSON.stringify({ id: Date.now(), type, groupId, reportStatusId: 987654, createdAt: now, payload });
+        const timestamp = String(Math.floor(Date.now() / 1000));
+        const key = await crypto.subtle.importKey('raw', Buffer.from(secret, 'utf8'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const digest = await crypto.subtle.sign('HMAC', key, Buffer.from(timestamp + '.' + raw, 'utf8'));
+        pm.variables.set('eventBody', raw);
+        pm.variables.set('timestamp', timestamp);
+        pm.variables.set('signature', 'sha256=' + Buffer.from(digest).toString('hex'));
+      }
+    language: text/javascript
+  - type: http:afterResponse
+    code: pm.test('Receiver durably acknowledged the event', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.equal('accepted'); });
+    language: text/javascript
+auth:
+  - id: d63a742c-40d2-46c9-9f9b-5c8fc70a6423
+    type: basic
+    name: basic auth
+    credentials:
+      username: "{{basicUser}}"
+      password: "{{basicPassword}}"

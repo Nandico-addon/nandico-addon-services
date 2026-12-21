@@ -1,0 +1,4 @@
+Create a separate api-token.txt beside config.txt containing only your hospital
+Bearer token, without the word Bearer or quotation marks. Do not rename this
+instruction file into a credential file. Alternatively set the Windows
+environment variable HIMS_JEEVANDAN_API_TOKEN. No real token is included here.

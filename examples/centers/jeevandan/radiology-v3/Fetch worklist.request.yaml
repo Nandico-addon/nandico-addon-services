@@ -1,0 +1,28 @@
+$kind: http-request
+description: Inclusive YYYY-MM-DD range, IST. Modality codes require UAT confirmation. Retain each worklist orderId unchanged as the PACS accession/originReferenceId. No order is automatically selected for writes. Avoid exporting patient response bodies. The observed 1 December Postman response wraps rows in {orders, count}; the documented bare array is also supported.
+url: "{{baseUrl}}/worklist?startDate={{startDate}}&endDate={{endDate}}&modality={{modality}}"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  startDate: "{{startDate}}"
+  endDate: "{{endDate}}"
+  modality: "{{modality}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200', () => pm.response.to.have.status(200));
+      pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.match(/application\/json/i));
+      let rows;
+      pm.test('Worklist contains an orders array (bare array also allowed)', () => { const body = pm.response.json(); rows = Array.isArray(body) ? body : body && body.orders; pm.expect(Array.isArray(rows)).to.equal(true); });
+      if (Array.isArray(rows)) {
+        pm.test('Rows follow the documented worklist shape', () => {
+          for (const row of rows) {
+            for (const key of ['patientName', 'birthDate', 'mobileNumber', 'referringDoctorName', 'referringDoctorMobileNumber', 'modality', 'testName', 'orderId']) pm.expect(row[key], key).to.be.a('string');
+            pm.expect(['number', 'string']).to.include(typeof row.patientAge);
+            pm.expect(row.orderId.trim()).not.to.equal('');
+          }
+        });
+      }
+    language: text/javascript
+order: 1000

@@ -15,6 +15,8 @@
     "jobs": "node --env-file-if-exists=.env scripts/jobs.js",
     "send-event": "node --env-file-if-exists=.env scripts/send-event.js",
     "test:urmila": "node scripts/test-urmila-simulation.js",
-    "fetch:urmila": "node --env-file-if-exists=.env src/centers/urmila/scripts/fetch-worklist.js"
+    "fetch:urmila": "node --env-file-if-exists=.env src/centers/urmila/scripts/fetch-worklist.js",
+    "test:jeevandan": "node scripts/test-jeevandan-simulation.js",
+    "fetch:jeevandan": "node --env-file-if-exists=.env src/centers/jeevandan/scripts/fetch-worklist.js"
   }
 }

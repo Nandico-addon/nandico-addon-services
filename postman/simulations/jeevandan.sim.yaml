@@ -1,0 +1,7 @@
+simulation: jeevandan-hims
+routing: path
+mocks:
+  - routeKey: jeevandan_hims
+    path: ../mocks/jeevandan-hims/config.yaml
+  - routeKey: pacs
+    path: ../mocks/pacs-files/config.yaml

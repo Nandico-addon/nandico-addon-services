@@ -1,0 +1,17 @@
+$kind: http-request
+description: Set allowLiveHimsWrite=true only for a designated test order. Uses lower camelCase orderId and shareLink (the HTTPS study viewing URL). The document specifies HTTP 200 with an empty body. Coordinate updates to an existing imaging link with the hospital.
+url: "{{baseUrl}}/orders/mark-uploaded"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: "{{markUploadedBody}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('HTTP 200 acknowledgement', () => pm.response.to.have.status(200));
+      pm.test('Documented empty acknowledgement', () => pm.expect(pm.response.text().trim()).to.equal(''));
+    language: text/javascript
+order: 2000

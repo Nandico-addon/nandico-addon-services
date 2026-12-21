@@ -1,0 +1,30 @@
+[ris]
+CT={"port": 12396}
+MR={"port": 12397}
+US={"port": 12398}
+DX={"port": 12399}
+CR={"port": 12400}
+
+[jeevandan]
+base_url=https://api.jeevandanhealth.org/api/v1
+group_id=2396
+timeout_seconds=20
+token_env=HIMS_JEEVANDAN_API_TOKEN
+token_file=api-token.txt
+; Only used by local synthetic tests. Leave blank for the hospital API.
+simulation_url=
+
+[dicom]
+host=0.0.0.0
+ae_title=JEEVANDAN_MWL
+
+[modalities]
+CT=CT
+MR=MRI
+US=US
+DX=XR
+CR=XR
+
+[logging]
+; Full payload logging includes patient data. Metadata only by default.
+log_payloads=false

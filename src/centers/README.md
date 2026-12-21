@@ -56,3 +56,8 @@ their custom workflow by the registered provider ID.
 worklist retrieval, STUDY_UPLOADED JSON `{orderId, zipFilePath}`, and SIGNOFF
 multipart `orderid` / `multipartFile`. The user selected group 2396 for testing
 on the production receiver; private configuration controls activation.
+
+[Jeevandan Hospital](jeevandan/README.md) supports Bearer-authenticated worklist,
+shareLink upload and PDF report delivery, with its own optional group and
+MediMind-style scanner source kit. Confirm a unique production group; live
+group 2396 remains assigned to Urmila.

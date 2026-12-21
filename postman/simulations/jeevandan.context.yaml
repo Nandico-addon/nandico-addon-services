@@ -1,0 +1,87 @@
+purpose:
+  stands_in_for: Jeevandan Hospital HIMS v1 and PACS PDF downloads, with synthetic data only.
+  unblocks: Isolated center integration and importable Postman collections without live writes.
+assumptions:
+  - id: complete-jeevandan-implementation-20261221
+    status: supported
+    claim: Jeevandan fetch, upload and report delivery plus the MediMind-style scanner worklist app are locally verified.
+    reason: The user requested the Urmila pattern while preserving all existing centers. Jeevandan retains its own
+      Bearer token, ISO dates/modality query, shareLink upload JSON and orderId/multipartFile report contract.
+    verification: npm test passed 56 checks with 8 simulation gates skipped; HIMS 14, MsgClub 9, Urmila 14 and
+      Jeevandan 16 passed. Jeevandan recorded 82 synthetic HTTP events; both desktop and v3 collections executed.
+      The Python scanner suite passed 19 real local HTTP/DICOM tests for today-only normal operation, explicit
+      custom dates, immediate JSON fetch, credentials, query matching, IDs and failures. All 4,414 protected files
+      matched their pre-change hashes. No live hospital call, service activation, database mutation or Desktop
+      source copy was performed. Production group confirmation, native Windows build and real scanner UAT remain pending.
+    source: docs/deployments/jeevandan-ready-20261221.md; src/centers/jeevandan/fetch worklist code/REFERENCE.md;
+      test/centers/jeevandan/simulation.test.js; test/centers/jeevandan/unit.test.js
+    updated_at: '2026-12-21'
+  - id: local-test-reactivation-20261219
+    status: supported
+    claim: The current Jeevandan code routes test group 2396 to its existing HIMS provider and is locally ready for manual upload/sign-off testing.
+    reason: All registered-center regression suites passed and the stopped local demo service was recreated using its existing configuration and empty datastore. Live hospital acceptance was not tested.
+    verification: On 2026-12-19 npm test passed 51 checks with 8 simulation gates skipped; HIMS passed 14 checks and 44 HTTP events, MsgClub 9 and 33, Jeevandan 12 and 53, Urmila 12 and 64. Post-start health returned 200. Safe method/auth and authenticated malformed-envelope checks passed for groups 2396, 27919 and 48991. Both SQLite datastores retained all table contents; code/private environment hashes matched before startup. No live provider calls were made. Fingerprint jeevandan-local-20261219.
+    source: docs/deployments/jeevandan-local-20261219.md; scripts/test-jeevandan-simulation.js; test/centers/jeevandan/simulation.test.js
+    updated_at: "2026-12-19"
+  - id: local-startup-regressions-20261203
+    status: supported
+    claim: The current Jeevandan client preserves worklist IDs, Bearer JSON/multipart shapes and local job outcomes for the modeled provider interactions.
+    reason: All registered-center regression suites passed against synthetic local stand-ins before starting the isolated demo receiver.
+    verification: On 2026-12-03 npm test passed with 46 passes and 7 simulation-only skips; HIMS simulation passed 14 tests and 44 HTTP events, MsgClub passed 9 and 33 events, Jeevandan passed 12 and 53 events. Local health/auth/configuration checks passed after startup. No live hospital write or real report upload was made. This evidence uses fingerprint jeevandan-local-20261203 and does not validate vendor acknowledgements or persistence.
+    source: docs/deployments/jeevandan-local-20261203.md; scripts/test-jeevandan-simulation.js; test/centers/jeevandan/simulation.test.js
+    updated_at: "2026-12-03"
+  - id: observed-worklist-envelope
+    status: conflicting
+    claim: Successful worklist responses contain a bare JSON array.
+    reason: The PDF illustrates a bare array, but an existing successful GET response in the user's open Postman app on 2026-12-01 contains an orders array inside an object with count. The parser and collection now accept both envelopes.
+    verification: Inspected the already-received HTTP 200 response and existing console without sending any requests. Nine offline unit and collection-script checks passed using synthetic array and wrapped responses. No report file was selected, read or uploaded during this inspection; live POSTs were not attempted. Earlier simulation evidence remains historical.
+    source: Existing Postman GET /api/v1/worklist console entry for 2026-11-01 through 2026-11-30, CT; PDF section 4.9; src/centers/jeevandan/worklist.js; test/centers/jeevandan/collection-offline.test.js
+    updated_at: "2026-12-01"
+  - id: worklist-client-demo-2396
+    status: supported
+    claim: The client and CLI fetch worklist JSON with Bearer authentication without creating delivery jobs, and the demo outbox routes group 2396 to Jeevandan in local simulations.
+    reason: Real HTTP assertions check worklist parameters and exact order IDs; signed Postman events traverse the receiver, SQLite and worker with the user-selected demo group.
+    verification: On 2026-12-01 npm run test:jeevandan passed 12 tests with 53 simulation HTTP request events, including fetch client, CLI, empty results, invalid dates, authentication rejection and both Postman collections. npm test passed with 42 passes and 7 simulation-only skips. Earlier 11-test evidence below predates these additions. Local evidence does not establish live hospital behavior or production group assignment.
+    source: test/centers/jeevandan/simulation.test.js; test/centers/jeevandan/unit.test.js; src/centers/jeevandan/worklist.js; src/centers/jeevandan/scripts/fetch-worklist.js; examples/centers/jeevandan/outbox.postman_collection.json
+    updated_at: "2026-12-01"
+  - id: jeevandan-request-contract
+    status: supported
+    claim: The supplied v1.0 UAT document requires Bearer authentication, lower camelCase orderId/shareLink JSON and orderId/multipartFile report uploads.
+    reason: Explicit endpoint and request sections in the hospital PDF support this contract; live behavior has not been checked.
+    verification: Read the four-page PDF on 2026-12-01. npm run test:jeevandan passed 11 tests with 46 simulation HTTP request events, including both saved collections, exact order references and fresh PACS signatures through the receiver and worker. npm test, npm run test:hims and npm run test:msgclub also passed. Evidence is local only, against fingerprint jeevandan-local-20261201.
+    source: Nandico Radiology API Technical Documentation.pdf, v1.0, 2026-11-29, sections 2 through 6.4; src/centers/jeevandan/README.md; test/centers/jeevandan/simulation.test.js
+    updated_at: "2026-12-01"
+  - id: report-acknowledgement
+    status: unknown
+    claim: The hospital accepts report uploads with empty 2xx or explicit JSON success acknowledgements.
+    reason: The supplied PDF ends at section 6.5 and omits report response details. The mock models a provisional adapter policy, not verified vendor behavior.
+    verification: Local empty-200 multipart success and JSON acknowledgement cases are modeled for client verification. Confirm the real report response and persistence with a designated test investigation before deployment.
+    source: Nandico Radiology API Technical Documentation.pdf section 6.5; src/centers/jeevandan/provider.js; postman/mocks/jeevandan-hims/default.js
+    updated_at: "2026-12-01"
+  - id: vendor-idempotency
+    status: unknown
+    claim: Repeated writes and changed imaging links are handled without unintended hospital duplicates.
+    reason: The document requires duplicate safety and coordination of link changes but supplies no idempotency key, retention scope or replay protocol.
+    verification: Local tests establish receiver deduplication by envelope ID only. Uncertain writes are retained for review. No live duplicate or link-update checks were made.
+    source: Nandico Radiology API Technical Documentation.pdf section 5.8; src/centers/jeevandan/workflow.js; test/centers/jeevandan/simulation.test.js
+    updated_at: "2026-12-01"
+  - id: worklist-modalities
+    status: unknown
+    claim: CT, MRI, MR, XR and US are supported live worklist modality codes.
+    reason: The PDF lists these codes but explicitly reserves confirmation for integration testing.
+    verification: Synthetic CT and empty US worklists exercise collection assertions. Live modality support and timezone boundaries remain unverified.
+    source: Nandico Radiology API Technical Documentation.pdf sections 4.4 through 4.10; examples/centers/jeevandan/radiology.postman_collection.json
+    updated_at: "2026-12-01"
+fingerprints:
+  - id: jeevandan-local-20261219
+    date: "2026-12-19"
+    commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d (dirty tree including pre-existing Jeevandan, Urmila and other user changes; no delivery code change during activation)
+    cli: Postman CLI 1.75.0; Node 24.21.0
+  - id: jeevandan-local-20261203
+    date: "2026-12-03"
+    commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d (dirty tree; includes Jeevandan additions, wrapper-response support and pre-existing user changes)
+    cli: Postman CLI 1.75.0
+  - id: jeevandan-local-20261201
+    date: "2026-12-01"
+    commit: 4052b1e8e2f859bd631be2d889d873b4d3e2c26d (working tree includes Jeevandan additions and pre-existing user changes)
+    cli: Postman CLI 1.75.0
