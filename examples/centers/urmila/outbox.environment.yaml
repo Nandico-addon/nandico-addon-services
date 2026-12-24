@@ -13,7 +13,7 @@ values:
 - key: allowHimsSend
   value: 'false'
 - key: groupId
-  value: '2396'
+  value: '3438'
 - key: orderId
   value: ''
 - key: reportPdfLink

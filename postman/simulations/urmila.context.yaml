@@ -172,3 +172,11 @@ fingerprints:
   date: '2026-12-19'
   commit: 0cbc0e1403e4d041701d1b15238b5c91d7d1392e
   cli: Postman CLI 1.75.0 local; production Node runtime /usr/local/bin/node
+
+- id: production-group-reassignment-3438-20261224
+  status: supported
+  claim: Urmila production group 3438 routes to the Urmila HIMS provider, and group 2396 is no longer configured on production; historical events and jobs keep their saved snapshots.
+  reason: The user confirmed 3438 as Urmila's actual production group and asked to remove the old live route. Group 2396 remains in the separate local Jeevandan demo.
+  verification: All required center suites passed before deployment. After restart, health returned 200, GET /outbox returned 405 and unauthenticated POST returned 401. Routing resolved 3438 to Urmila, 2396 unconfigured, KRJ 27919 and Ramsnehi 48991. Environment values outside Urmila matched the backup. One new event and job arrived during deployment and were preserved; no hospital API call was sent.
+  source: docs/deployments/urmila-3438-20261224.md; src/centers/urmila/README.md
+  updated_at: '2026-12-24'

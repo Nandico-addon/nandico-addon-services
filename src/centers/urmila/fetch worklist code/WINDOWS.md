@@ -43,7 +43,7 @@ To inspect JSON immediately without starting scanner listeners, explicitly run:
 
 Omit `--test-date` to inspect today. These commands send a worklist GET and print
 patient records to your local terminal. They do not require a PACS group, Basic
-credentials or API key as HTTP parameters. Group 2396 in config scopes the app's
+credentials or API key as HTTP parameters. Group 3438 in config scopes the app's
 stable study UIDs; the hospital URL is independent of the add-on receiver.
 
 On Linux, use `python3 -m venv .venv` and `.venv/bin/python` instead.

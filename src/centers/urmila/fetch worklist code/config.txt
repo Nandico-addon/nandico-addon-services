@@ -8,7 +8,7 @@ MG={"port": 22401}
 
 [urmila]
 base_url=https://rdinterface.umhraipur.com/api/v1
-group_id=2396
+group_id=3438
 timeout_seconds=20
 ; Set only after confirming the hospital modality for blank-modality orders.
 ; Example: CT. Blank means those orders fail explicitly rather than guessing.

@@ -29,16 +29,17 @@ Missing order/report values remain recorded as `needs_review` jobs.
 
 ## Configuration and activation
 
-The user selected **2396** for testing on the production receiver. The existing
-localhost Jeevandan demo separately owns 2396; keep that demo and its private
-settings separate. A service instance cannot register two centers on one group. This center is inactive when
+The user assigned production group **3438** to Urmila, replacing the previous
+production route on 2396. Group 2396 remains only in the independent localhost
+Jeevandan demo; it is no longer configured for Urmila in production. A service
+instance cannot register two centers on one group. This center is inactive when
 `HIMS_URMILA_GROUP_ID` is unset or blank. The tests use synthetic group **900003**;
 it is not a production default. Duplicate groups fail startup, including KRJ,
 Jeevandan and Ramsnehi groups. Existing routes/settings and saved job snapshots
 are preserved. Do not change the existing centers' environment values.
 
 ```dotenv
-HIMS_URMILA_GROUP_ID=2396
+HIMS_URMILA_GROUP_ID=3438
 HIMS_URMILA_REPORT_HOSTS=app.nandico.in
 # HIMS_URMILA_MAX_PDF_BYTES=20971520
 ```
@@ -115,9 +116,9 @@ the write flag afterward. No real order, response record or file is bundled.
 The [signed PACS collection](../../../examples/centers/urmila/outbox.postman_collection.json)
 and [outbox environment](../../../examples/centers/urmila/outbox.postman_environment.json)
 use `addonBaseUrl=https://addon.nandico.in`, incoming Basic/HMAC secrets and
-`groupId=2396`. Set a test `orderId` and `ftpPath` for STUDY_UPLOADED, and an
+`groupId=3438`. Set a test `orderId` and `ftpPath` for STUDY_UPLOADED, and an
 allowed downloadable `reportPdfLink` for SIGNOFF. The local Jeevandan receiver
-is a different target; do not send Urmila group-2396 events to that localhost
+is a different target; do not send Urmila group-3438 events to that localhost
 demo. `allowHimsSend=true` permits an event with a fresh ID,
 timestamp and signature. HTTP 200 acknowledges durable receiver acceptance;
 inspect its delivery job to establish the hospital result. The supplied
@@ -170,5 +171,5 @@ Normal C-FIND queries fetch only today's India date. To test a custom day from
 VS Code, run `python main.py --test-date 2026/11/01` in **fetch worklist code**;
 add `--fetch-only` to inspect JSON immediately without listeners. See `WINDOWS.md`
 for Python setup, scanner configuration, blank-modality handling and native
-Windows builds. Default AE is `URMILA_MWL`, ports 22396–22401, group 2396.
+Windows builds. Default AE is `URMILA_MWL`, ports 22396–22401, group 3438.
 No startup task or live API request is created by adding the source kit.

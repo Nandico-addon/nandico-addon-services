@@ -2,7 +2,7 @@
   "info": {
     "name": "Urmila Hospital - PACS upload and sign-off",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Signed PACS STUDY_UPLOADED and SIGNOFF events for Urmila group 2396 on the production receiver. originReferenceId maps to orderId and ftpPath maps to zipFilePath on upload; report fields remain orderid/multipartFile. The separate local Jeevandan demo also uses 2396; do not send these Urmila tests to that demo. allowHimsSend=false skips HTTP by default.",
+    "description": "Signed PACS STUDY_UPLOADED and SIGNOFF events for Urmila group 3438 on the production receiver. originReferenceId maps to orderId and ftpPath maps to zipFilePath on upload; report fields remain orderid/multipartFile. The separate local Jeevandan demo also uses 2396; do not send these Urmila tests to that demo. allowHimsSend=false skips HTTP by default.",
     "_postman_id": "a497156e-126a-4ca8-ae64-e7bec58bb340"
   },
   "auth": {
@@ -43,7 +43,7 @@
     },
     {
       "key": "groupId",
-      "value": "2396"
+      "value": "3438"
     },
     {
       "key": "orderId",
